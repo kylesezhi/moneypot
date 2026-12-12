@@ -209,7 +209,7 @@ read-only, rename, and archive tests.
   - Verify: `TestAddEntry` covers success, same-date ordering, invalid entries, stale
     etag, read-only file, and no mutation on failure.
 
-- [ ] **T2.7 — Implement `UpdateEntry`**
+- [x] **T2.7 — Implement `UpdateEntry`**
   - Patch `date`, `amount`, and/or `note` by file-order index; keep unspecified fields;
     validate; rewrite sorted; enforce etag + read-only. Out-of-range indexes return
     not-found.

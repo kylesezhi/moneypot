@@ -19,38 +19,27 @@ func (s *Store) AddEntry(name, ifMatch, date string, amount int64, note string) 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	path, canonical, err := s.resolvePath(name)
+	writable, err := s.loadForWrite(name, ifMatch)
 	if err != nil {
 		return budget.Budget{}, err
-	}
-
-	current, err := s.loadFile(path, canonical)
-	if err != nil {
-		return budget.Budget{}, err
-	}
-	if current.ReadOnly() {
-		return budget.Budget{}, fmt.Errorf("%w: %q has %d parse warnings", ErrReadOnly, canonical, len(current.Warnings))
-	}
-	if current.Etag != ifMatch {
-		return budget.Budget{}, fmt.Errorf("%w: expected %q, got %q", ErrStale, current.Etag, ifMatch)
 	}
 
 	entry, err := validateEntry(date, amount, note)
 	if err != nil {
 		return budget.Budget{}, err
 	}
-	entry.Index = len(current.Entries)
-	current.Entries = append(current.Entries, entry)
+	entry.Index = len(writable.current.Entries)
+	writable.current.Entries = append(writable.current.Entries, entry)
 
-	data, err := budget.Render(current)
+	data, err := budget.Render(writable.current)
 	if err != nil {
-		return budget.Budget{}, fmt.Errorf("render budget %q: %w", canonical, err)
+		return budget.Budget{}, fmt.Errorf("render budget %q: %w", writable.name, err)
 	}
-	if _, err := s.writeFile(path, data); err != nil {
+	if _, err := s.writeFile(writable.path, data); err != nil {
 		return budget.Budget{}, err
 	}
 
-	return s.loadFile(path, canonical)
+	return s.loadFile(writable.path, writable.name)
 }
 
 // validateEntry validates the mutable fields shared by entry mutations and
