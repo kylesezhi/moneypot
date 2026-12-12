@@ -151,7 +151,7 @@ round-trip/idempotence tests.
   - Verify: table tests for under budget, exactly max, 87% rounding, over 100%, net credit
     making `remaining > max`, empty ledger, and large values near int64 limits.
 
-- [ ] **T1.12 — Add parse → render → parse round-trip tests**
+- [x] **T1.12 — Add parse → render → parse round-trip tests**
   - Assert idempotence for clean budgets, including comments/CRLF/extra spaces being
     normalized once, and that entry indexes/dates/amounts/notes survive.
   - Verify: `go test ./internal/budget -run 'TestRoundTrip|TestIdempotent'`.
