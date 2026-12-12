@@ -51,14 +51,15 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
   - ESLint (flat config) for TS/Svelte, Prettier with the Svelte plugin, and ignore files.
   - Verify: `npm --prefix web run lint && npm --prefix web run format:check` pass.
 
-- [ ] **T0.6 — Add Tailwind 3.4 and port the reference design tokens**
+- [x] **T0.6 — Add Tailwind 3.4 and port the reference design tokens**
   - Install `tailwindcss@3.4`, `postcss`, `autoprefixer`; configure `content` paths.
   - Port colors, radii, spacing, font families, type scale, and transitions from
     `reference/all_budgets.html` into `web/tailwind.config.js`. Use **Spline Sans Mono**
     for `mono` per PLAN (the reference has a stale value).
   - Add `src/app.css` with Tailwind layers and the base surface/body styles.
   - Verify: `npm --prefix web run build`, then
-    `grep -R "#004526\|Plus Jakarta Sans" web/dist/assets` finds the compiled tokens.
+    `grep -o "rgb(0 69 38" web/dist/assets/*.css` and
+    `grep -o "Plus Jakarta Sans" web/dist/assets/*.css` find the compiled tokens.
 
 - [ ] **T0.7 — Confirm the baseline pipeline**
   - Run the full first-build path on a clean checkout state.
