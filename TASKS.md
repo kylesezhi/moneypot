@@ -176,7 +176,7 @@ read-only, rename, and archive tests.
   - Verify: `TestNewStore` creates a temp dir; `TestResolve` finds `Groceries.txt` from
     `groceries` and rejects missing/ambiguous names.
 
-- [ ] **T2.2 — Implement atomic writes and etags**
+- [x] **T2.2 — Implement atomic writes and etags**
   - Write a temp file in the target directory, `fsync`, rename over the target, then
     best-effort directory `fsync`. Serialize with the store mutex. Compute
     `etag = "sha256:" + hex(sha256(content))`.
