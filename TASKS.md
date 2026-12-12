@@ -75,7 +75,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
 `go test -race ./internal/budget/...` passes, including parser/renderer table tests and
 round-trip/idempotence tests.
 
-- [ ] **T1.1 — Define currencies and exponents**
+- [x] **T1.1 — Define currencies and exponents**
   - Add `internal/budget/money.go`: `Currency` type, `USD`, `CLP`, `Valid()`,
     `Exponent()` (USD 2, CLP 0).
   - Verify: `go test ./internal/budget -run TestCurrency` covers both currencies and an
