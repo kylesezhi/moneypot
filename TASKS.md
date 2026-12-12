@@ -136,7 +136,7 @@ round-trip/idempotence tests.
   - Verify: `TestParseFile` fixtures for BOM+CRLF, comments, blank lines, a comment-only
     file, entries before/without headers, and a malformed line after valid entries.
 
-- [ ] **T1.10 — Implement canonical rendering**
+- [x] **T1.10 — Implement canonical rendering**
   - `Render(b Budget) ([]byte, error)`: `max`, `currency`, blank line, then entries sorted
     by date ascending with a **stable** sort. Use LF, two spaces between fields, canonical
     decimal formatting, trimmed notes. Drop comments. Return an error instead of rendering
