@@ -94,7 +94,7 @@ round-trip/idempotence tests.
   - Verify: tests assert `125000/2 == "1250.00"`, `600000/0 == "600000"`,
     `-11200/0 == "-11200"`, `-8500/2 == "-85.00"`.
 
-- [ ] **T1.4 — Define core domain types**
+- [x] **T1.4 — Define core domain types**
   - Add `internal/budget/budget.go`: `Entry{Index, Date, Amount, Note}`, `Warning{Line,
     Message}`, `Budget{Name, Max, Currency, Entries, Warnings, UpdatedAt}`, and
     `ReadOnly()` = any warnings present. Add API-facing summary/totals types as needed.
