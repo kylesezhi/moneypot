@@ -183,7 +183,7 @@ read-only, rename, and archive tests.
   - Verify: `TestAtomicWrite` leaves no temp files, replaces content, sets a stable etag
     for identical bytes, and changes it when bytes change.
 
-- [ ] **T2.3 — Implement `List` summaries**
+- [x] **T2.3 — Implement `List` summaries**
   - Read immediate `*.txt` children only; ignore dotfiles, `archive/`, directories, and
     other extensions. Parse each file fully to compute totals, entry count, warnings,
     read-only, etag, and `UpdatedAt` from mtime. Sort by mtime descending.

@@ -52,5 +52,6 @@ type Summary struct {
 	EntryCount int       `json:"entryCount"`
 	UpdatedAt  time.Time `json:"updatedAt"`
 	ReadOnly   bool      `json:"readOnly"`
+	Warnings   []Warning `json:"warnings"`
 	Etag       string    `json:"etag"`
 }
