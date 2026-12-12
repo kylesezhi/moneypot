@@ -1,0 +1,56 @@
+[tools]
+go = "1.23"
+node = "22"
+
+[env]
+DATA_DIR = "./data"
+LISTEN_ADDR = "127.0.0.1:8002"
+
+[tasks.setup]
+description = "Install pinned toolchains and all dependencies"
+run = ["mise install", "npm --prefix web ci", "go mod download"]
+
+[tasks.dev]
+description = "Run the Vite dev server on :5173, proxying /api to :8002"
+run = "npm --prefix web run dev"
+
+[tasks.serve]
+description = "Run the Go server against ./data"
+run = "go run ./cmd/moneypot"
+
+[tasks.build]
+description = "Build web/dist, then the static binary"
+depends = ["web:build"]
+run = "go build -trimpath -ldflags='-s -w' -o bin/moneypot ./cmd/moneypot"
+
+[tasks."web:build"]
+description = "Build the SPA into web/dist"
+run = "npm --prefix web run build"
+
+[tasks.test]
+description = "Run Go tests, svelte-check, and Vitest"
+run = [
+  "go test ./...",
+  "npm --prefix web run check",
+  "npm --prefix web run test",
+]
+
+[tasks.lint]
+description = "Run Go vet and the frontend linter"
+run = ["go vet ./...", "npm --prefix web run lint"]
+
+[tasks.fmt]
+description = "Format Go and frontend sources"
+run = ["gofmt -l -w .", "npm --prefix web run format"]
+
+[tasks."docker:build"]
+description = "Build the production container image"
+run = "docker build -t moneypot ."
+
+[tasks."docker:up"]
+description = "Build and start the container with compose"
+run = "docker compose up -d --build"
+
+[tasks.clean]
+description = "Remove build output"
+run = "rm -rf bin web/dist"
