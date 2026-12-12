@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Budgets — Tally</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004526',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E3A',
+        'on-primary-container': '#C1FFD3',
+        'secondary': '#4B6452',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBE7D0',
+        'on-secondary-container': '#1E3526',
+        'accent': '#6833A8',
+        'on-accent': '#FFFFFF',
+        'error': '#6833A8',
+        'on-error': '#FFFFFF',
+        'error-container': '#EDE3F7',
+        'on-error-container': '#3A2752',
+        'surface': '#F3F6F4',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EDF1EE',
+        'surface-container': '#E5EAE7',
+        'surface-container-high': '#DCE2DE',
+        'surface-container-highest': '#D3DAD5',
+        'on-surface': '#181C1B',
+        'on-surface-variant': '#404849',
+        'outline': '#707979',
+        'outline-variant': '#BFC8C9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-fill': '280ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-fill': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] flex flex-col gap-xl px-xl py-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-md">
+      <div class="flex flex-col gap-xs min-w-0">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Budgets</h1>
+        <p id="budgets-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">4 active budgets</p>
+      </div>
+      <a href="../budget-setup/BudgetSetup.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs rounded-full bg-primary text-on-primary px-lg py-sm font-label shrink-0 transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]">
+        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">New budget</span>
+      </a>
+    </header>
+
+    <!-- Budgets List -->
+    <main aria-label="All budgets" class="flex flex-col gap-md" id="budgets-list">
+
+      <!-- Budget 1: Over budget (USD) -->
+      <a href="../budget-tracker/BudgetTracker.html" data-budget-index="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="budget-card bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Dinner Party</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">107% used</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <p data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-error tabular-nums">-$85.00</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">$1,335.00 spent of $1,250.00</p>
+        </div>
+
+        <div class="bg-error-container text-on-error-container rounded-md px-md py-sm flex items-center justify-between gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Exceeding by $85.00</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">5 items</span>
+        </div>
+      </a>
+
+      <!-- Budget 2: On track (CLP) -->
+      <a href="../budget-tracker/BudgetTracker.html" data-budget-index="1" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="budget-card bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Patagonia Trip</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">68% used</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <p data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-on-surface tabular-nums">CLP $192.000 left</p>
+          <div class="flex items-baseline justify-between gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">CLP $408.000 spent of CLP $600.000</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">12 items</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Budget 3: On track (USD) -->
+      <a href="../budget-tracker/BudgetTracker.html" data-budget-index="2" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="budget-card bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Home Office</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">42% used</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <p data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-on-surface tabular-nums">$464.00 left</p>
+          <div class="flex items-baseline justify-between gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">$336.00 spent of $800.00</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">3 items</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Budget 4: Over budget (CLP) -->
+      <a href="../budget-tracker/BudgetTracker.html" data-budget-index="3" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="budget-card bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Weekend Groceries</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">114% used</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <p data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-error tabular-nums">-CLP $11.200</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">CLP $91.200 spent of CLP $80.000</p>
+        </div>
+
+        <div class="bg-error-container text-on-error-container rounded-md px-md py-sm flex items-center justify-between gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Exceeding by CLP $11.200</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">7 items</span>
+        </div>
+      </a>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'tally_budget_state_v1';
+      var presets = [
+        {
+          projectName: 'Dinner Party',
+          currency: 'USD',
+          limit: 1250.00,
+          expenses: [
+            { description: 'Live jazz trio', date: '2026-12-12', cost: 250.00, currency: 'USD' },
+            { description: 'Florist deposit', date: '2026-12-12', cost: 340.00, currency: 'USD' },
+            { description: 'Wine case', date: '2026-12-11', cost: 390.00, currency: 'USD' },
+            { description: 'Bakery cake', date: '2026-12-10', cost: 210.00, currency: 'USD' },
+            { description: 'Linen rentals', date: '2026-12-09', cost: 145.00, currency: 'USD' }
+          ]
+        },
+        {
+          projectName: 'Patagonia Trip',
+          currency: 'CLP',
+          limit: 600000,
+          expenses: [
+            { description: 'Cabin booking', date: '2026-12-10', cost: 240000, currency: 'CLP' },
+            { description: 'Park passes', date: '2026-12-11', cost: 72000, currency: 'CLP' },
+            { description: 'Ferry tickets', date: '2026-12-12', cost: 96000, currency: 'CLP' }
+          ]
+        },
+        {
+          projectName: 'Home Office',
+          currency: 'USD',
+          limit: 800.00,
+          expenses: [
+            { description: 'Desk lamp', date: '2026-12-08', cost: 86.00, currency: 'USD' },
+            { description: 'Monitor arm', date: '2026-12-09', cost: 140.00, currency: 'USD' },
+            { description: 'Cable tray', date: '2026-12-11', cost: 110.00, currency: 'USD' }
+          ]
+        },
+        {
+          projectName: 'Weekend Groceries',
+          currency: 'CLP',
+          limit: 80000,
+          expenses: [
+            { description: 'Produce & bakery', date: '2026-12-12', cost: 48200, currency: 'CLP' },
+            { description: 'Pantry & coffee', date: '2026-12-11', cost: 43000, currency: 'CLP' }
+          ]
+        }
+      ];
+
+      var cards = document.querySelectorAll('.budget-card');
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          var idx = parseInt(card.getAttribute('data-budget-index'), 10);
+          var chosen = presets[idx];
+          if (chosen) {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(chosen));
+            } catch (e) {}
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
