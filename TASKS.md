@@ -216,7 +216,7 @@ read-only, rename, and archive tests.
   - Verify: `TestUpdateEntry` covers each partial patch, full patch, sign preservation,
     index bounds, stale etag, and read-only.
 
-- [ ] **T2.8 — Implement `DeleteEntry`**
+- [x] **T2.8 — Implement `DeleteEntry`**
   - Delete by file-order index under the same etag/read-only rules; rewrite; return the
     new etag. Out-of-range index is not-found.
   - Verify: `TestDeleteEntry` covers success, first/last entry, bounds, stale etag, and
