@@ -156,7 +156,7 @@ round-trip/idempotence tests.
     normalized once, and that entry indexes/dates/amounts/notes survive.
   - Verify: `go test ./internal/budget -run 'TestRoundTrip|TestIdempotent'`.
 
-- [ ] **T1.13 — Run the budget-package gate**
+- [x] **T1.13 — Run the budget-package gate**
   - Verify: `go test -race ./internal/budget/...` and `go vet ./internal/budget/...`.
 
 ---
