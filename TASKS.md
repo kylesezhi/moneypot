@@ -222,7 +222,7 @@ read-only, rename, and archive tests.
   - Verify: `TestDeleteEntry` covers success, first/last entry, bounds, stale etag, and
     read-only.
 
-- [ ] **T2.9 — Implement budget update and rename**
+- [x] **T2.9 — Implement budget update and rename**
   - `Update(name, etag, newName?, max?)`: max changes rewrite content and therefore
     require a clean parse + matching etag; rename is an atomic file move that works for
     read-only budgets. Add `.txt` automatically, strip a supplied `.txt`, handle

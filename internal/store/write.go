@@ -48,12 +48,19 @@ func (s *Store) writeFile(path string, data []byte) (string, error) {
 	}
 	renamed = true
 
+	syncDir(dir)
+
+	return etag(data), nil
+}
+
+// syncDir makes a best-effort attempt to persist a directory entry change such
+// as a rename. Failure is ignored because not every platform supports syncing a
+// directory.
+func syncDir(dir string) {
 	if dirFile, err := os.Open(dir); err == nil {
 		_ = dirFile.Sync()
 		_ = dirFile.Close()
 	}
-
-	return etag(data), nil
 }
 
 // etag returns the strong content validator for data.
