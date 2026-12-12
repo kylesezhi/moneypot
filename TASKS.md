@@ -196,7 +196,7 @@ read-only, rename, and archive tests.
   - Verify: `TestLoad` covers clean, warning, missing, case-insensitive, and oversized
     files.
 
-- [ ] **T2.5 — Implement `Create`**
+- [x] **T2.5 — Implement `Create`**
   - Validate name/max/currency; enforce case-insensitive uniqueness; write the canonical
     empty header file atomically; return the created budget + etag.
   - Verify: `TestCreate` covers success, duplicate with different case, invalid names,
