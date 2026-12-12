@@ -231,7 +231,7 @@ read-only, rename, and archive tests.
   - Verify: `TestUpdateBudget` covers max-only, rename-only, combined, case-only,
     collision, missing source, read-only rename, and stale max update.
 
-- [ ] **T2.10 — Implement archive**
+- [x] **T2.10 — Implement archive**
   - Move to `archive/<name>.txt`, creating `archive/` as needed. On collision use `-2`,
     `-3`, … before `.txt`. Archive works for read-only budgets and removes the budget from
     `List`.
