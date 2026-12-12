@@ -238,7 +238,7 @@ read-only, rename, and archive tests.
   - Verify: `TestArchive` covers normal archive, repeated archives of the same name,
     read-only archive, and re-creating a budget after archiving.
 
-- [ ] **T2.11 — Enforce read-only semantics**
+- [x] **T2.11 — Enforce read-only semantics**
   - Ensure all content writes (`AddEntry`, `UpdateEntry`, `DeleteEntry`, max update) return
     read-only when any parse warning exists, while rename/archive still work. No bytes may
     change on rejection.
