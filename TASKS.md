@@ -38,7 +38,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
   - `go mod init moneypot`; add `cmd/moneypot/main.go` with a minimal `main`.
   - Verify: `go build ./... && go vet ./...`.
 
-- [ ] **T0.4 — Scaffold Svelte + TypeScript + Vite in `web/`**
+- [x] **T0.4 — Scaffold Svelte + TypeScript + Vite in `web/`**
   - Add `package.json`, `vite.config.ts`, `tsconfig.json`, `svelte.config.js`,
     `index.html`, `src/main.ts`, `src/App.svelte`, and `package-lock.json`.
   - Scripts: `dev`, `build`, `preview`, `check` (svelte-check), `test` (`vitest run`),
