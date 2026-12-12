@@ -47,7 +47,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
   - Verify: `npm --prefix web ci && npm --prefix web run build` creates
     `web/dist/index.html`; `npm --prefix web run check` passes.
 
-- [ ] **T0.5 — Add lint and format configuration**
+- [x] **T0.5 — Add lint and format configuration**
   - ESLint (flat config) for TS/Svelte, Prettier with the Svelte plugin, and ignore files.
   - Verify: `npm --prefix web run lint && npm --prefix web run format:check` pass.
 
