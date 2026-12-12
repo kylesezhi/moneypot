@@ -18,7 +18,8 @@ type Warning struct {
 	Message string `json:"message"`
 }
 
-// Budget is a parsed budget file. UpdatedAt comes from the file mtime.
+// Budget is a parsed budget file. UpdatedAt comes from the file mtime and Etag
+// is the content-hash validator for the bytes on disk.
 type Budget struct {
 	Name      string    `json:"name"`
 	Max       int64     `json:"max"`
@@ -26,6 +27,7 @@ type Budget struct {
 	Entries   []Entry   `json:"entries"`
 	Warnings  []Warning `json:"warnings"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	Etag      string    `json:"etag"`
 }
 
 // ReadOnly reports whether the budget has parse warnings or header errors.

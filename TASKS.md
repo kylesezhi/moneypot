@@ -190,7 +190,7 @@ read-only, rename, and archive tests.
   - Verify: `TestList` builds fixtures with nested/ignored files and asserts names, order,
     totals, warning counts, and that malformed budgets are marked read-only.
 
-- [ ] **T2.4 — Implement `Load` budget details**
+- [x] **T2.4 — Implement `Load` budget details**
   - Return the parsed budget, entries with indexes, warnings, etag, mtime, and resolved
     canonical name. Reject files over 1 MB with the file-too-large error.
   - Verify: `TestLoad` covers clean, warning, missing, case-insensitive, and oversized
