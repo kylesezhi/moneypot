@@ -144,7 +144,7 @@ round-trip/idempotence tests.
   - Verify: `TestRender` asserts byte-for-byte output for the PLAN example, equal-date
     stability, decimal canonicalization, and refusal when warnings exist.
 
-- [ ] **T1.11 — Implement totals and percentage math**
+- [x] **T1.11 — Implement totals and percentage math**
   - `Totals`: `spent = -sum(amounts)`, `remaining = max - spent`, `overBudget`, and
     `percentUsed = max(0, round(spent/max*100))` using integer/overflow-safe math. Handle
     net credits and negative spent. `spent` may be negative.
