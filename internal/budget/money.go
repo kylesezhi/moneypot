@@ -122,3 +122,32 @@ func isDigits(s string) bool {
 	}
 	return true
 }
+
+// FormatMinor renders int64 minor units as a canonical decimal string with
+// exactly exponent fractional digits. Negative values get a single leading
+// minus sign; positive values never get a plus sign. It is safe for
+// math.MinInt64. A non-positive exponent renders whole units.
+func FormatMinor(minor int64, exponent int) string {
+	negative := minor < 0
+
+	var magnitude uint64
+	if negative {
+		// Negate without overflowing on math.MinInt64.
+		magnitude = uint64(-(minor + 1)) + 1
+	} else {
+		magnitude = uint64(minor)
+	}
+
+	digits := strconv.FormatUint(magnitude, 10)
+	if exponent > 0 {
+		if len(digits) <= exponent {
+			digits = strings.Repeat("0", exponent-len(digits)+1) + digits
+		}
+		split := len(digits) - exponent
+		digits = digits[:split] + "." + digits[split:]
+	}
+	if negative {
+		return "-" + digits
+	}
+	return digits
+}

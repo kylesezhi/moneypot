@@ -88,7 +88,7 @@ round-trip/idempotence tests.
   - Verify: table tests for `"1250"`, `"1250.5"`, `"1250.50"`, `"-145.00"`, `"+4"`,
     `".5"`, `"1."`, `"1.234"` (USD), `"1.5"` (CLP), and oversized input.
 
-- [ ] **T1.3 — Implement canonical minor-unit → decimal formatting**
+- [x] **T1.3 — Implement canonical minor-unit → decimal formatting**
   - `FormatMinor(minor int64, exponent int) string`: fixed exponent digits, leading `-`
     only for negatives, safe for `math.MinInt64`.
   - Verify: tests assert `125000/2 == "1250.00"`, `600000/0 == "600000"`,

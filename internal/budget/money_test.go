@@ -128,3 +128,71 @@ func TestParseMinor(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatMinor(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		minor    int64
+		exponent int
+		want     string
+	}{
+		{name: "USD whole thousands", minor: 125000, exponent: 2, want: "1250.00"},
+		{name: "USD cents", minor: 125050, exponent: 2, want: "1250.50"},
+		{name: "USD leading zero", minor: 5, exponent: 2, want: "0.05"},
+		{name: "USD zero", minor: 0, exponent: 2, want: "0.00"},
+		{name: "USD negative", minor: -8500, exponent: 2, want: "-85.00"},
+		{name: "USD negative cents only", minor: -5, exponent: 2, want: "-0.05"},
+		{name: "CLP whole", minor: 600000, exponent: 0, want: "600000"},
+		{name: "CLP zero", minor: 0, exponent: 0, want: "0"},
+		{name: "CLP negative", minor: -11200, exponent: 0, want: "-11200"},
+		{name: "max int64 USD", minor: math.MaxInt64, exponent: 2, want: "92233720368547758.07"},
+		{name: "min int64 USD", minor: math.MinInt64, exponent: 2, want: "-92233720368547758.08"},
+		{name: "max int64 CLP", minor: math.MaxInt64, exponent: 0, want: "9223372036854775807"},
+		{name: "min int64 CLP", minor: math.MinInt64, exponent: 0, want: "-9223372036854775808"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := FormatMinor(tt.minor, tt.exponent); got != tt.want {
+				t.Errorf("FormatMinor(%d, %d) = %q, want %q", tt.minor, tt.exponent, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFormatParseRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		minor    int64
+		exponent int
+	}{
+		{name: "USD zero", minor: 0, exponent: 2},
+		{name: "USD positive", minor: 125050, exponent: 2},
+		{name: "USD negative", minor: -8500, exponent: 2},
+		{name: "CLP positive", minor: 600000, exponent: 0},
+		{name: "CLP negative", minor: -11200, exponent: 0},
+		{name: "max int64", minor: math.MaxInt64, exponent: 2},
+		{name: "min int64", minor: math.MinInt64, exponent: 2},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			text := FormatMinor(tt.minor, tt.exponent)
+			got, err := ParseMinor(text, tt.exponent)
+			if err != nil {
+				t.Fatalf("ParseMinor(%q, %d) returned error: %v", text, tt.exponent, err)
+			}
+			if got != tt.minor {
+				t.Errorf("round trip of %d gave %d through %q", tt.minor, got, text)
+			}
+		})
+	}
+}
