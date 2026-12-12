@@ -101,7 +101,7 @@ round-trip/idempotence tests.
   - Verify: `go test ./internal/budget` compiles and a small test asserts `ReadOnly()` is
     false for a clean budget and true once a warning exists.
 
-- [ ] **T1.5 — Implement budget-name validation**
+- [x] **T1.5 — Implement budget-name validation**
   - `ValidateName(name string) (string, error)`: trim; 1–100 chars; reject `/`, `\`, NUL,
     control chars, `.`, `..`, leading dot; return the trimmed canonical name.
   - Verify: table tests for valid names (`Groceries`, `Café 2026`) and rejected names
