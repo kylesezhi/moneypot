@@ -256,7 +256,7 @@ read-only, rename, and archive tests.
   - Verify: `go test -race ./internal/store -run TestConcurrent` passes repeatedly
     (`-count=10`).
 
-- [ ] **T2.14 — Add store edge-case coverage**
+- [x] **T2.14 — Add store edge-case coverage**
   - Cover missing files, permission errors where practical, 1 MB cap, non-UTF8 bytes,
     empty files, ignored directory entries, and mtime ordering ties.
   - Verify: `go test -race ./internal/store/... && go vet ./internal/store/...`.

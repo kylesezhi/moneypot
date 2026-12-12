@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // utf8BOM is stripped from the beginning of a budget file on read.
@@ -26,6 +27,12 @@ func Parse(r io.Reader, name string) (Budget, error) {
 	lines := strings.Split(text, "\n")
 
 	fields, warnings := parseHeaders(lines)
+	if !utf8.Valid(data) {
+		warnings = append(warnings, Warning{
+			Line:    0,
+			Message: "file is not valid UTF-8",
+		})
+	}
 	entries, entryWarnings := parseEntries(lines, fields.currency)
 	warnings = append(warnings, entryWarnings...)
 
