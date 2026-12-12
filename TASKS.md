@@ -168,7 +168,7 @@ round-trip/idempotence tests.
 `go test -race ./internal/store/...` passes, including concurrency, stale-etag,
 read-only, rename, and archive tests.
 
-- [ ] **T2.1 — Create the store skeleton and error model**
+- [x] **T2.1 — Create the store skeleton and error model**
   - `internal/store/store.go`: `Store{dir, mu}`, `New(dir)` creates the directory, and
     sentinel/typed errors for not-found, already-exists, stale, read-only, invalid input,
     and file-too-large. Add `resolvePath` using immediate children only and
