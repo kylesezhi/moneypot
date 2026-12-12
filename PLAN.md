@@ -34,6 +34,7 @@ behavior; they currently persist to `localStorage` and are replaced by the file 
 | Reachability | Bind `0.0.0.0` by default (LAN/phone), with an explicit exposure warning |
 | Offline | Installable PWA manifest, online-only (no service worker) |
 | Backend | Go, standard library only |
+| Toolchain | mise pins Go + Node; every script (setup → run → test → docker) is a `mise run` task |
 | Frontend | Svelte + TypeScript + Vite, Tailwind built at compile time |
 | Assets | Self-hosted WOFF2 font subsets; inline SVG icons (no CDNs) |
 | API | JSON REST under `/api/*` |
@@ -229,6 +230,8 @@ Budget summary/detail shape:
   modal (focus trap + Escape), banner/toast, currency toggle, form fields.
 - Mobile details: `max-w-md`, safe-area insets, 44px tap targets, `inputmode=decimal`,
   native date input, focus rings, aria labels as in the reference.
+- Vite dev server on `:5173` proxies `/api` and `/healthz` to `127.0.0.1:8002`
+  (see `mise run dev`), so the SPA hot-reloads without rebuilding the Go binary.
 - State: per-screen fetch on mount; sessionless; tiny toast store for errors.
 - `svelte-check` in CI/local; Vitest for money and API-name encoding.
 
@@ -250,16 +253,83 @@ moneypot/
     src/{main.ts,App.svelte,lib,routes,components}
     public/{manifest.webmanifest,icons}
   reference/                    # original prototypes (kept)
+  mise.toml                     # pinned Go/Node + all dev/build/test/run tasks
   Dockerfile
   compose.yaml
-  Makefile
   README.md
   PLAN.md
 ```
 
 ---
 
-## 8. Docker and operations
+## 8. Tooling, Docker, and operations
+
+### Toolchain (mise)
+
+`mise.toml` is the single entry point for versions and scripts — there is **no
+Makefile**. After cloning: `mise trust && mise run setup`.
+
+```toml
+[tools]
+go = "1.23"
+node = "22"
+
+[env]
+DATA_DIR = "./data"
+LISTEN_ADDR = "127.0.0.1:8002"
+
+[tasks.setup]
+description = "Install pinned toolchains and all dependencies"
+run = ["mise install", "npm --prefix web ci", "go mod download"]
+
+[tasks.dev]
+description = "Vite dev server on :5173, proxying /api to :8002"
+run = "npm --prefix web run dev"
+
+[tasks.serve]
+description = "Run the Go server against ./data"
+run = "go run ./cmd/moneypot"
+
+[tasks.build]
+description = "Build web/dist, then the static binary"
+depends = ["web:build"]
+run = "go build -trimpath -ldflags='-s -w' -o bin/moneypot ./cmd/moneypot"
+
+[tasks."web:build"]
+description = "Build the SPA into web/dist"
+run = "npm --prefix web run build"
+
+[tasks.test]
+description = "Go tests, svelte-check, and Vitest"
+run = ["go test ./...", "npm --prefix web run check", "npm --prefix web run test"]
+
+[tasks.lint]
+run = ["go vet ./...", "npm --prefix web run lint"]
+
+[tasks.fmt]
+run = ["gofmt -l -w .", "npm --prefix web run format"]
+
+[tasks."docker:build"]
+run = "docker build -t moneypot ."
+
+[tasks."docker:up"]
+run = "docker compose up -d --build"
+
+[tasks.clean]
+run = "rm -rf bin web/dist"
+```
+
+- **Dev loop** = two terminals: `mise run serve` (Go API on `:8002`) and
+  `mise run dev` (Vite on `:5173` with `server.proxy` forwarding `/api` and
+  `/healthz` to `127.0.0.1:8002`). Embedded `web/dist` is only needed for
+  `mise run build` / Docker.
+- **CI/local parity**: `mise run setup && mise run test && mise run build`.
+- Docker stages keep their own `golang:1.23-alpine` / `node:22-alpine` images;
+  the versions mirror `mise.toml` but the container build never runs mise.
+- `mise.toml` replaces the Makefile; tasks are the documented commands in
+  `README.md`, so contributors never need to know raw `go`/`npm` invocations.
+
+### Docker
 
 Multi-stage build:
 
@@ -274,8 +344,8 @@ Multi-stage build:
 - `compose.yaml`: `ports: "8002:8002"`, `volumes: ./data:/data`, `restart: unless-stopped`.
 - Document `mkdir -p data && chown 1000:1000 data` for bind mounts.
 - `.dockerignore`: `.git`, `node_modules`, `web/dist`, `data`.
-- `README.md`: run locally, build, format spec, backup (`cp -r data`), and the no-auth
-  exposure warning.
+- `README.md`: `mise trust && mise run setup` bootstrap, dev/build/test/docker task
+  table, format spec, backup (`cp -r data`), and the no-auth exposure warning.
 
 ---
 
@@ -294,7 +364,7 @@ Multi-stage build:
 
 ## 10. Milestones
 
-1. Scaffold Go module, Vite/Svelte app, repo layout, Makefile.
+1. Scaffold Go module, Vite/Svelte app, repo layout, `mise.toml` (pinned tools + all tasks).
 2. `internal/budget`: money, parse/render, validation, totals + tests.
 3. `internal/store`: listing, atomic rewrite, rename/archive, etag, read-only + tests.
 4. `internal/api`: handlers, middleware, embedded SPA fallback + tests.
