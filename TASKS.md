@@ -61,7 +61,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
     `grep -o "rgb(0 69 38" web/dist/assets/*.css` and
     `grep -o "Plus Jakarta Sans" web/dist/assets/*.css` find the compiled tokens.
 
-- [ ] **T0.7 — Confirm the baseline pipeline**
+- [x] **T0.7 — Confirm the baseline pipeline**
   - Run the full first-build path on a clean checkout state.
   - Verify: `mise run setup && mise run build` succeeds; `bin/moneypot` and
     `web/dist/index.html` exist.
