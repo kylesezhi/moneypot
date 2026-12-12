@@ -113,7 +113,7 @@ round-trip/idempotence tests.
   - Verify: table tests including leap day `2024-02-29`, invalid `2025-02-29`, and a
     501-rune note.
 
-- [ ] **T1.7 — Implement header parsing**
+- [x] **T1.7 — Implement header parsing**
   - Parse `key: value` lines with lowercase keys; require `max` and `currency`; validate
     max `> 0` at the currency exponent, currency in `USD`/`CLP`. Missing/invalid required
     headers produce line-referenced warnings and a read-only budget. Unknown header keys
