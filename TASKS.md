@@ -244,7 +244,7 @@ read-only, rename, and archive tests.
     change on rejection.
   - Verify: `TestReadOnly` compares file bytes before/after each rejected mutation.
 
-- [ ] **T2.12 — Enforce stale-etag semantics**
+- [x] **T2.12 — Enforce stale-etag semantics**
   - Every content mutation verifies `If-Match` against the current file hash. A hand edit
     between load and save returns stale and leaves the file untouched.
   - Verify: `TestStale` simulates an external write, then asserts stale for add/edit/delete/
