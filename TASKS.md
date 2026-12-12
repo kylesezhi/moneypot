@@ -202,7 +202,7 @@ read-only, rename, and archive tests.
   - Verify: `TestCreate` covers success, duplicate with different case, invalid names,
     zero/over-precision max, and bad currency; assert no partial file on failure.
 
-- [ ] **T2.6 — Implement `AddEntry`**
+- [x] **T2.6 — Implement `AddEntry`**
   - Under lock: load + parse, reject warnings/read-only, check `If-Match` etag, validate
     the signed non-zero amount/date/note, append, render sorted, atomic-write, return the
     updated budget + new etag. Preserve stable order for equal dates.
