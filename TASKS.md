@@ -250,7 +250,7 @@ read-only, rename, and archive tests.
   - Verify: `TestStale` simulates an external write, then asserts stale for add/edit/delete/
     max, and success after reloading the new etag.
 
-- [ ] **T2.13 — Add concurrency tests**
+- [x] **T2.13 — Add concurrency tests**
   - Hammer the store with concurrent adds (same and refreshed etags), creates, renames, and
     archives. Assert no corrupt files, no lost successful writes, and clean stale errors.
   - Verify: `go test -race ./internal/store -run TestConcurrent` passes repeatedly
