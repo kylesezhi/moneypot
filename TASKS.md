@@ -107,7 +107,7 @@ round-trip/idempotence tests.
   - Verify: table tests for valid names (`Groceries`, `Café 2026`) and rejected names
     (`""`, `" . "`, `".hidden"`, `"a/b"`, 101 chars).
 
-- [ ] **T1.6 — Implement date and note validation**
+- [x] **T1.6 — Implement date and note validation**
   - `ValidateDate` accepts only real `YYYY-MM-DD` calendar dates (reject `2026-02-30`).
     `ValidateNote` trims and enforces ≤500 runes; control characters are rejected.
   - Verify: table tests including leap day `2024-02-29`, invalid `2025-02-29`, and a
