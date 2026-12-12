@@ -1,6 +1,7 @@
 package budget
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -27,6 +28,163 @@ func checkWarnings(t *testing.T, got []Warning, want []wantWarning) {
 		if !found {
 			t.Errorf("missing warning on line %d containing %q in %v", w.line, w.contains, got)
 		}
+	}
+}
+
+func TestParseEntries(t *testing.T) {
+	t.Parallel()
+
+	longNote := strings.Repeat("a", maxNoteRunes+1)
+
+	tests := []struct {
+		name         string
+		lines        []string
+		currency     Currency
+		want         []Entry
+		wantWarnings []wantWarning
+	}{
+		{
+			name:     "negative amount",
+			lines:    []string{"2026-12-09  -145.00  Linen rentals"},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-09", Amount: -14500, Note: "Linen rentals"}},
+		},
+		{
+			name:     "positive amount",
+			lines:    []string{"2026-12-10  +210.00  Refund"},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-10", Amount: 21000, Note: "Refund"}},
+		},
+		{
+			name:     "empty note",
+			lines:    []string{"2026-12-10  -210.00"},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-10", Amount: -21000}},
+		},
+		{
+			name:     "spaces in note",
+			lines:    []string{"2026-12-10  -210.00  Bakery   cake  with  spaces"},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-10", Amount: -21000, Note: "Bakery   cake  with  spaces"}},
+		},
+		{
+			name:     "extra whitespace",
+			lines:    []string{"\t2026-12-09   -145.00\t\tLunch  "},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-09", Amount: -14500, Note: "Lunch"}},
+		},
+		{
+			name:     "CLP whole amount",
+			lines:    []string{"2026-12-09  -11200  Rent"},
+			currency: CLP,
+			want:     []Entry{{Index: 0, Date: "2026-12-09", Amount: -11200, Note: "Rent"}},
+		},
+		{
+			name:     "skips headers blanks and comments",
+			lines:    []string{"max: 1250.00", "", "# comment", "currency: USD", "2026-12-09  -1.00  X"},
+			currency: USD,
+			want:     []Entry{{Index: 0, Date: "2026-12-09", Amount: -100, Note: "X"}},
+		},
+		{
+			name:     "indexes skip malformed lines",
+			lines:    []string{"2026-12-09  -1.00  First", "2026-02-30  -2.00  Bad", "2026-12-11  -3.00  Third"},
+			currency: USD,
+			want: []Entry{
+				{Index: 0, Date: "2026-12-09", Amount: -100, Note: "First"},
+				{Index: 1, Date: "2026-12-11", Amount: -300, Note: "Third"},
+			},
+			wantWarnings: []wantWarning{{line: 2, contains: "invalid date"}},
+		},
+		{
+			name:         "bad date",
+			lines:        []string{"2026-02-30  -1.00  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid date"}},
+		},
+		{
+			name:         "non-leap leap day",
+			lines:        []string{"2025-02-29  -1.00  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid date"}},
+		},
+		{
+			name:         "zero amount",
+			lines:        []string{"2026-12-09  0.00  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "must not be zero"}},
+		},
+		{
+			name:         "negative zero amount",
+			lines:        []string{"2026-12-09  -0.00  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "must not be zero"}},
+		},
+		{
+			name:         "over-precision USD",
+			lines:        []string{"2026-12-09  -1.234  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid amount"}},
+		},
+		{
+			name:         "over-precision CLP",
+			lines:        []string{"2026-12-09  -1.5  X"},
+			currency:     CLP,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid amount"}},
+		},
+		{
+			name:         "garbage line",
+			lines:        []string{"not an entry"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid date"}},
+		},
+		{
+			name:         "missing amount",
+			lines:        []string{"2026-12-09"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "expected date, amount"}},
+		},
+		{
+			name:         "amount overflow",
+			lines:        []string{"2026-12-09  -92233720368547758.09  X"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid amount"}},
+		},
+		{
+			name:         "note too long",
+			lines:        []string{"2026-12-09  -1.00  " + longNote},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid note"}},
+		},
+		{
+			name:         "note control character",
+			lines:        []string{"2026-12-09  -1.00  bad\tnote"},
+			currency:     USD,
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid note"}},
+		},
+		{
+			name:     "invalid currency parses amount leniently",
+			lines:    []string{"2026-12-09  -1.234  More precise"},
+			currency: "",
+			want:     []Entry{{Index: 0, Date: "2026-12-09", Amount: -1234, Note: "More precise"}},
+		},
+		{
+			name:         "invalid currency still validates dates",
+			lines:        []string{"2026-02-30  -1.00  X"},
+			currency:     "",
+			wantWarnings: []wantWarning{{line: 1, contains: "invalid date"}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			entries, warnings := parseEntries(tt.lines, tt.currency)
+			if !slices.Equal(entries, tt.want) {
+				t.Errorf("entries = %+v, want %+v", entries, tt.want)
+			}
+			checkWarnings(t, warnings, tt.wantWarnings)
+		})
 	}
 }
 

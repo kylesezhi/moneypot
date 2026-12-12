@@ -3,6 +3,7 @@ package budget
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 // headerFields holds the validated required header values.
@@ -147,4 +148,80 @@ func parseAnyDecimal(s string) (int64, error) {
 		exponent = len(s) - dot - 1
 	}
 	return ParseMinor(s, exponent)
+}
+
+// parseEntries parses every entry line in file order. Header lines, blanks, and
+// comments are skipped. Each skipped line produces one warning carrying its
+// 1-based line number. When currency is invalid, amounts are parsed at their
+// own precision instead of the currency exponent, because the budget is
+// already read-only.
+func parseEntries(lines []string, currency Currency) ([]Entry, []Warning) {
+	var entries []Entry
+	var warnings []Warning
+
+	for i, line := range lines {
+		lineNo := i + 1
+
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		if _, _, isHeader := splitHeader(trimmed); isHeader {
+			continue
+		}
+
+		entry, err := parseEntry(trimmed, currency)
+		if err != nil {
+			warnings = append(warnings, Warning{Line: lineNo, Message: err.Error()})
+			continue
+		}
+		entry.Index = len(entries)
+		entries = append(entries, entry)
+	}
+
+	return entries, warnings
+}
+
+// parseEntry parses one trimmed entry line: date, amount, and an optional note.
+func parseEntry(line string, currency Currency) (Entry, error) {
+	date, rest := splitField(line)
+	amountText, rest := splitField(rest)
+	if date == "" || amountText == "" {
+		return Entry{}, fmt.Errorf("expected date, amount, and optional note")
+	}
+
+	if err := ValidateDate(date); err != nil {
+		return Entry{}, fmt.Errorf("invalid date %q", date)
+	}
+
+	var amount int64
+	var err error
+	if currency.Valid() {
+		amount, err = ParseMinor(amountText, currency.Exponent())
+	} else {
+		amount, err = parseAnyDecimal(amountText)
+	}
+	if err != nil {
+		return Entry{}, fmt.Errorf("invalid amount %q: %w", amountText, err)
+	}
+	if amount == 0 {
+		return Entry{}, fmt.Errorf("amount must not be zero")
+	}
+
+	note, err := ValidateNote(rest)
+	if err != nil {
+		return Entry{}, fmt.Errorf("invalid note: %w", err)
+	}
+
+	return Entry{Date: date, Amount: amount, Note: note}, nil
+}
+
+// splitField removes leading whitespace and returns the next whitespace-
+// delimited field plus the unconsumed remainder.
+func splitField(s string) (field, rest string) {
+	s = strings.TrimLeftFunc(s, unicode.IsSpace)
+	if i := strings.IndexFunc(s, unicode.IsSpace); i >= 0 {
+		return s[:i], s[i:]
+	}
+	return s, ""
 }

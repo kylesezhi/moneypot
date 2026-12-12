@@ -121,7 +121,7 @@ round-trip/idempotence tests.
   - Verify: `TestParseHeaders` covers clean, missing max, missing currency, unknown key,
     duplicate key, bad number, zero max, bad currency, and over-precision max.
 
-- [ ] **T1.8 — Implement entry-line parsing**
+- [x] **T1.8 — Implement entry-line parsing**
   - Parse `<date><whitespace><amount><whitespace><note?>`; validate date, signed non-zero
     amount, precision ≤ currency exponent, note ≤500 runes. Emit a warning with the line
     number for every skipped/malformed line. If the currency header is invalid, parse
