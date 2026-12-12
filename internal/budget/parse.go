@@ -1,10 +1,42 @@
 package budget
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"strings"
 	"unicode"
 )
+
+// utf8BOM is stripped from the beginning of a budget file on read.
+var utf8BOM = []byte{0xEF, 0xBB, 0xBF}
+
+// Parse reads and parses a budget file. It strips a leading UTF-8 BOM, accepts
+// CRLF or LF line endings, and ignores blank lines and comments. Malformed
+// headers and entries are recorded as warnings instead of failing the parse;
+// any warning makes the returned budget read-only. Parse never writes.
+func Parse(r io.Reader, name string) (Budget, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return Budget{}, fmt.Errorf("parse budget %q: %w", name, err)
+	}
+
+	data = bytes.TrimPrefix(data, utf8BOM)
+	text := strings.ReplaceAll(string(data), "\r\n", "\n")
+	lines := strings.Split(text, "\n")
+
+	fields, warnings := parseHeaders(lines)
+	entries, entryWarnings := parseEntries(lines, fields.currency)
+	warnings = append(warnings, entryWarnings...)
+
+	return Budget{
+		Name:     name,
+		Max:      fields.max,
+		Currency: fields.currency,
+		Entries:  entries,
+		Warnings: warnings,
+	}, nil
+}
 
 // headerFields holds the validated required header values.
 type headerFields struct {

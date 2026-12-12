@@ -129,7 +129,7 @@ round-trip/idempotence tests.
   - Verify: `TestParseEntries` covers negative/positive amounts, empty note, spaces in the
     note, bad dates, zero amount, over-precision, extra whitespace, and garbage lines.
 
-- [ ] **T1.9 — Implement full-file parsing edge cases**
+- [x] **T1.9 — Implement full-file parsing edge cases**
   - `Parse(io.Reader, name)` strips a UTF-8 BOM, accepts CRLF, ignores blank lines and
     `#` comments, keeps entry order/index, and records all warnings. Writes never happen
     from this layer.
