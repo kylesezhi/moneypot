@@ -1,6 +1,9 @@
 package budget
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestCurrencyValid(t *testing.T) {
 	t.Parallel()
@@ -46,6 +49,81 @@ func TestCurrencyExponent(t *testing.T) {
 
 			if got := tt.currency.Exponent(); got != tt.want {
 				t.Errorf("Currency(%q).Exponent() = %d, want %d", tt.currency, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseMinor(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    string
+		exponent int
+		want     int64
+		wantErr  bool
+	}{
+		// Valid input, USD (exponent 2).
+		{name: "whole USD", input: "1250", exponent: 2, want: 125000},
+		{name: "one decimal USD", input: "1250.5", exponent: 2, want: 125050},
+		{name: "two decimals USD", input: "1250.50", exponent: 2, want: 125050},
+		{name: "negative USD", input: "-145.00", exponent: 2, want: -14500},
+		{name: "explicit plus", input: "+4", exponent: 2, want: 400},
+		{name: "zero", input: "0", exponent: 2, want: 0},
+		{name: "negative zero", input: "-0.00", exponent: 2, want: 0},
+		{name: "leading zero fraction", input: "0.05", exponent: 2, want: 5},
+		{name: "leading zeros", input: "0001250.5", exponent: 2, want: 125050},
+		{name: "max int64 USD", input: "92233720368547758.07", exponent: 2, want: math.MaxInt64},
+		{name: "min int64 USD", input: "-92233720368547758.08", exponent: 2, want: math.MinInt64},
+
+		// Valid input, CLP (exponent 0).
+		{name: "whole CLP", input: "600000", exponent: 0, want: 600000},
+		{name: "plus CLP", input: "+4", exponent: 0, want: 4},
+		{name: "max int64 CLP", input: "9223372036854775807", exponent: 0, want: math.MaxInt64},
+		{name: "min int64 CLP", input: "-9223372036854775808", exponent: 0, want: math.MinInt64},
+
+		// Invalid input.
+		{name: "empty", input: "", exponent: 2, wantErr: true},
+		{name: "sign only plus", input: "+", exponent: 2, wantErr: true},
+		{name: "sign only minus", input: "-", exponent: 2, wantErr: true},
+		{name: "dot only", input: ".", exponent: 2, wantErr: true},
+		{name: "missing whole digits", input: ".5", exponent: 2, wantErr: true},
+		{name: "missing fraction digits", input: "1.", exponent: 2, wantErr: true},
+		{name: "extra decimals USD", input: "1.234", exponent: 2, wantErr: true},
+		{name: "extra decimals CLP", input: "1.5", exponent: 0, wantErr: true},
+		{name: "two dots", input: "1.2.3", exponent: 2, wantErr: true},
+		{name: "double sign", input: "--1", exponent: 2, wantErr: true},
+		{name: "scientific notation", input: "1e3", exponent: 2, wantErr: true},
+		{name: "upper scientific notation", input: "1E3", exponent: 2, wantErr: true},
+		{name: "leading space", input: " 1", exponent: 2, wantErr: true},
+		{name: "trailing space", input: "1 ", exponent: 2, wantErr: true},
+		{name: "comma decimal", input: "1,5", exponent: 2, wantErr: true},
+		{name: "non-ASCII digits", input: "١٢٣", exponent: 2, wantErr: true},
+		{name: "positive overflow", input: "92233720368547758.08", exponent: 2, wantErr: true},
+		{name: "negative overflow", input: "-92233720368547758.09", exponent: 2, wantErr: true},
+		{name: "positive overflow CLP", input: "9223372036854775808", exponent: 0, wantErr: true},
+		{name: "negative overflow CLP", input: "-9223372036854775809", exponent: 0, wantErr: true},
+		{name: "many digits", input: "123456789012345678901234567890", exponent: 2, wantErr: true},
+		{name: "negative precision", input: "1", exponent: -1, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := ParseMinor(tt.input, tt.exponent)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("ParseMinor(%q, %d) = %d, want error", tt.input, tt.exponent, got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("ParseMinor(%q, %d) returned error: %v", tt.input, tt.exponent, err)
+			}
+			if got != tt.want {
+				t.Errorf("ParseMinor(%q, %d) = %d, want %d", tt.input, tt.exponent, got, tt.want)
 			}
 		})
 	}

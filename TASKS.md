@@ -81,7 +81,7 @@ round-trip/idempotence tests.
   - Verify: `go test ./internal/budget -run TestCurrency` covers both currencies and an
     invalid code.
 
-- [ ] **T1.2 — Implement exact decimal → minor-unit parsing**
+- [x] **T1.2 — Implement exact decimal → minor-unit parsing**
   - `ParseMinor(s string, exponent int) (int64, error)`: optional sign, digits, optional
     fraction; no exponent notation; reject empty, negative precision, extra decimals, and
     int64 overflow. Accept fewer decimals than the exponent.
