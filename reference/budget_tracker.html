@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Tracker — Tally</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004526',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E3A',
+        'on-primary-container': '#C1FFD3',
+        'secondary': '#4B6452',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBE7D0',
+        'on-secondary-container': '#1E3526',
+        'accent': '#6833A8',
+        'on-accent': '#FFFFFF',
+        'error': '#6833A8',
+        'on-error': '#FFFFFF',
+        'error-container': '#EDE3F7',
+        'on-error-container': '#3A2752',
+        'surface': '#F3F6F4',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EDF1EE',
+        'surface-container': '#E5EAE7',
+        'surface-container-high': '#DCE2DE',
+        'surface-container-highest': '#D3DAD5',
+        'on-surface': '#181C1B',
+        'on-surface-variant': '#404849',
+        'outline': '#707979',
+        'outline-variant': '#BFC8C9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-fill': '280ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-fill': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] flex flex-col gap-xl px-xl py-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-md">
+      <h1 id="project-title" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface text-balance">Dinner Party</h1>
+      <a href="../budget-setup/BudgetSetup.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-xs rounded-full bg-secondary-container text-on-secondary-container px-lg py-sm font-label shrink-0 transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Edit limit</span>
+      </a>
+    </header>
+
+    <main class="flex flex-col gap-xl">
+
+      <!-- Hero Budget Meter Card -->
+      <section aria-label="Budget progress">
+        <article id="meter-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-baseline justify-between gap-sm">
+              <p id="hero-amount" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">$165.00 left</p>
+              <span id="percent-used" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">87% used</span>
+            </div>
+            <p id="hero-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">$1,085.00 spent of $1,250.00</p>
+          </div>
+
+          <!-- Over-budget Alert Banner (visible when spent > limit) -->
+          <div id="over-budget-banner" data-component-id="card-filled" data-component-type="card" data-component-variant="filled" hidden class="bg-error-container text-on-error-container rounded-md p-md flex flex-col gap-xs">
+            <span id="over-budget-heading" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">$0.00 over budget</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Keep adding expenses below.</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Inline Quick-Add Expense Card -->
+      <section aria-label="Record an expense">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-lg">
+          <header>
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Record expense</h2>
+          </header>
+
+          <form id="expense-form" class="flex flex-col gap-md">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs w-full">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Description</span>
+              <input id="input-description" type="text" required placeholder="Dinner menus" class="w-full rounded-md bg-surface-container border border-outline-variant px-lg py-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </label>
+
+            <div class="grid grid-cols-2 gap-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs w-full">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Date</span>
+                <input id="input-date" type="date" required value="2026-12-12" class="w-full rounded-md bg-surface-container border border-outline-variant px-md py-md font-mono text-mono-sm text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cost</span>
+                <div class="relative flex items-center">
+                  <span id="exp-cost-prefix" aria-hidden="true" class="absolute left-md font-mono text-mono-lg text-on-surface-variant pointer-events-none">$</span>
+                  <input id="input-cost" type="number" step="0.01" min="0.01" required placeholder="0.00" inputmode="decimal" class="w-full rounded-md bg-surface-container border border-outline-variant pl-2xl pr-md py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </div>
+              </label>
+            </div>
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-sm rounded-full bg-primary text-on-primary px-xl py-md font-label transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Add expense</span>
+            </button>
+          </form>
+        </article>
+      </section>
+
+      <!-- Expense Ledger -->
+      <section aria-label="Recorded expenses" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Expenses</h2>
+          <span id="expense-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4 items</span>
+        </div>
+
+        <ul id="expense-list" data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="flex flex-col gap-sm">
+          <li class="flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md">
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface font-medium">Florist deposit</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 12, 2026</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">$340.00</span>
+              <button type="button" data-index="0" aria-label="Remove Florist deposit" class="remove-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md">
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface font-medium">Wine case</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 11, 2026</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">$390.00</span>
+              <button type="button" data-index="1" aria-label="Remove Wine case" class="remove-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md">
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface font-medium">Bakery cake</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 10, 2026</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">$210.00</span>
+              <button type="button" data-index="2" aria-label="Remove Bakery cake" class="remove-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md">
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface font-medium">Linen rentals</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 09, 2026</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">$145.00</span>
+              <button type="button" data-index="3" aria-label="Remove Linen rentals" class="remove-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-xl bg-on-surface/40">
+    <div class="w-full max-w-xs rounded-xl bg-surface-container-lowest text-on-surface p-xl flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h2 id="delete-modal-title" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Delete expense?</h2>
+        <p id="delete-modal-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+          This will remove the expense from your running total.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-sm">
+        <button id="delete-cancel-btn" type="button" class="rounded-full bg-surface-container-low text-on-surface px-lg py-sm font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">Cancel</button>
+        <button id="delete-confirm-btn" type="button" class="rounded-full bg-error text-on-error px-lg py-sm font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'tally_budget_state_v1';
+      var defaultState = {
+        projectName: 'Dinner Party',
+        currency: 'USD',
+        limit: 1250.00,
+        defaultRate: 950,
+        ratesByDate: { '2026-12-12': 950 },
+        expenses: [
+          { description: 'Live jazz trio', date: '2026-12-12', cost: 250.00, currency: 'USD' },
+          { description: 'Florist deposit', date: '2026-12-12', cost: 340.00, currency: 'USD' },
+          { description: 'Wine case', date: '2026-12-11', cost: 390.00, currency: 'USD' },
+          { description: 'Bakery cake', date: '2026-12-10', cost: 210.00, currency: 'USD' },
+          { description: 'Linen rentals', date: '2026-12-09', cost: 145.00, currency: 'USD' }
+        ]
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.limit === 'number' && Array.isArray(parsed.expenses)) {
+              if (!parsed.currency) parsed.currency = 'USD';
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return defaultState;
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatMoney(val, currency) {
+        if (currency === 'CLP') {
+          return 'CLP $' + Math.round(Math.abs(val)).toLocaleString('es-CL');
+        }
+        return '$' + Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatDateLabel(isoDate) {
+        if (!isoDate) return '';
+        var parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var m = parseInt(parts[1], 10) - 1;
+        return (months[m] || parts[1]) + ' ' + parts[2] + ', ' + parts[0];
+      }
+
+      var state = loadState();
+
+      var titleEl = document.getElementById('project-title');
+      var percentUsedEl = document.getElementById('percent-used');
+      var heroAmountEl = document.getElementById('hero-amount');
+      var heroSubtitleEl = document.getElementById('hero-subtitle');
+      var overBanner = document.getElementById('over-budget-banner');
+      var overHeading = document.getElementById('over-budget-heading');
+      var expenseCountEl = document.getElementById('expense-count');
+      var expenseListEl = document.getElementById('expense-list');
+      var formEl = document.getElementById('expense-form');
+      var expCostPrefix = document.getElementById('exp-cost-prefix');
+      var expCostInput = document.getElementById('input-cost');
+
+      function updateCurrencyUI(curr) {
+        if (curr === 'CLP') {
+          expCostPrefix.textContent = 'CLP $';
+          expCostInput.step = '1';
+          expCostInput.placeholder = '0';
+          expCostInput.className = 'w-full rounded-md bg-surface-container border border-outline-variant pl-3xl pr-md py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+        } else {
+          expCostPrefix.textContent = '$';
+          expCostInput.step = '0.01';
+          expCostInput.placeholder = '0.00';
+          expCostInput.className = 'w-full rounded-md bg-surface-container border border-outline-variant pl-2xl pr-md py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+        }
+      }
+
+      updateCurrencyUI(state.currency || 'USD');
+
+      function render() {
+        var budgetCurrency = state.currency || 'USD';
+        titleEl.textContent = state.projectName || 'Dinner Party';
+        var total = state.expenses.reduce(function (sum, item) {
+          return sum + Number(item.cost || 0);
+        }, 0);
+        var limit = Number(state.limit || 0);
+        var diff = limit - total;
+        var pct = limit > 0 ? Math.round((total / limit) * 100) : 0;
+
+        percentUsedEl.textContent = pct + '% used';
+        heroSubtitleEl.textContent = formatMoney(total, budgetCurrency) + ' spent of ' + formatMoney(limit, budgetCurrency);
+
+        if (diff < 0) {
+          var overAmount = Math.abs(diff);
+          heroAmountEl.className = 'font-display text-display-lg-mobile text-error tabular-nums';
+          heroAmountEl.textContent = '-' + formatMoney(overAmount, budgetCurrency);
+          overBanner.hidden = false;
+          overHeading.textContent = 'Exceeding by ' + formatMoney(overAmount, budgetCurrency);
+        } else {
+          heroAmountEl.className = 'font-display text-display-lg-mobile text-on-surface tabular-nums';
+          heroAmountEl.textContent = formatMoney(diff, budgetCurrency) + ' left';
+          overBanner.hidden = true;
+        }
+
+        expenseCountEl.textContent = state.expenses.length + (state.expenses.length === 1 ? ' item' : ' items');
+        expenseListEl.innerHTML = '';
+
+        state.expenses.forEach(function (item, idx) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md';
+
+          var left = document.createElement('div');
+          left.className = 'flex flex-col gap-xs min-w-0';
+
+          var descSpan = document.createElement('span');
+          descSpan.setAttribute('data-design-text-token', 'body-md');
+          descSpan.className = 'font-body text-body-md text-on-surface font-medium';
+          descSpan.textContent = item.description;
+
+          var dateSpan = document.createElement('span');
+          dateSpan.setAttribute('data-design-text-token', 'mono-sm');
+          dateSpan.className = 'font-mono text-mono-sm text-on-surface-variant tabular-nums';
+          dateSpan.textContent = formatDateLabel(item.date);
+
+          left.appendChild(descSpan);
+          left.appendChild(dateSpan);
+
+          var right = document.createElement('div');
+          right.className = 'flex items-center gap-sm shrink-0';
+
+          var costSpan = document.createElement('span');
+          costSpan.setAttribute('data-design-text-token', 'mono-lg');
+          costSpan.className = 'font-mono text-mono-lg text-on-surface tabular-nums';
+          costSpan.textContent = formatMoney(item.cost, budgetCurrency);
+
+          var removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.setAttribute('aria-label', 'Remove ' + item.description);
+          removeBtn.className = 'inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change';
+          removeBtn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>';
+          removeBtn.addEventListener('click', function () {
+            openDeleteModal(idx, item.description, formatMoney(item.cost, budgetCurrency));
+          });
+
+          right.appendChild(costSpan);
+          right.appendChild(removeBtn);
+
+          li.appendChild(left);
+          li.appendChild(right);
+          expenseListEl.appendChild(li);
+        });
+      }
+
+      var pendingDeleteIndex = null;
+      var deleteModal = document.getElementById('delete-modal');
+      var deleteModalDesc = document.getElementById('delete-modal-desc');
+      var deleteCancelBtn = document.getElementById('delete-cancel-btn');
+      var deleteConfirmBtn = document.getElementById('delete-confirm-btn');
+
+      function openDeleteModal(idx, name, formattedCost) {
+        pendingDeleteIndex = idx;
+        deleteModalDesc.textContent = 'Remove "' + name + '" (' + formattedCost + ') from your expenses?';
+        deleteModal.hidden = false;
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteIndex = null;
+        deleteModal.hidden = true;
+      }
+
+      deleteCancelBtn.addEventListener('click', closeDeleteModal);
+      deleteConfirmBtn.addEventListener('click', function () {
+        if (pendingDeleteIndex !== null) {
+          state.expenses.splice(pendingDeleteIndex, 1);
+          saveState(state);
+          render();
+        }
+        closeDeleteModal();
+      });
+
+      formEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var descInput = document.getElementById('input-description');
+        var dateInput = document.getElementById('input-date');
+        var costInput = document.getElementById('input-cost');
+
+        var desc = descInput.value.trim();
+        var date = dateInput.value;
+        var cost = parseFloat(costInput.value);
+
+        if (!desc || isNaN(cost) || cost <= 0) return;
+
+        state.expenses.unshift({ description: desc, date: date, cost: cost });
+        saveState(state);
+        render();
+
+        descInput.value = '';
+        costInput.value = '';
+        descInput.focus();
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

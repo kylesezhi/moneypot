@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Setup — Tally</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#004526',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E3A',
+        'on-primary-container': '#C1FFD3',
+        'secondary': '#4B6452',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CBE7D0',
+        'on-secondary-container': '#1E3526',
+        'accent': '#6833A8',
+        'on-accent': '#FFFFFF',
+        'error': '#6833A8',
+        'on-error': '#FFFFFF',
+        'error-container': '#EDE3F7',
+        'on-error-container': '#3A2752',
+        'surface': '#F3F6F4',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EDF1EE',
+        'surface-container': '#E5EAE7',
+        'surface-container-high': '#DCE2DE',
+        'surface-container-highest': '#D3DAD5',
+        'on-surface': '#181C1B',
+        'on-surface-variant': '#404849',
+        'outline': '#707979',
+        'outline-variant': '#BFC8C9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Plus Jakarta Sans"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-fill': '280ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-fill': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="w-full max-w-md mx-auto min-h-[884px] flex flex-col gap-2xl px-xl py-2xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Header -->
+    <header class="flex items-center gap-md">
+      <a href="../budget-tracker/BudgetTracker.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to budget tracker" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface shrink-0 transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col gap-xs min-w-0">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Budget setup</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Set the spending limit for this trip or project</p>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-xl">
+
+      <!-- Budget Configuration Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest text-on-surface rounded-xl p-xl flex flex-col gap-xl">
+        <form id="setup-form" class="flex flex-col gap-xl">
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Trip or project name</span>
+            <input id="setup-name" type="text" required value="Dinner Party" placeholder="Kyoto 5-Day Trip" class="w-full rounded-md bg-surface-container border border-outline-variant px-lg py-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+
+          <!-- Budget Currency Selector -->
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Budget currency</span>
+            <div class="grid grid-cols-2 gap-xs rounded-full bg-surface-container p-xs" role="group" aria-label="Budget currency">
+              <button type="button" id="currency-usd" data-currency="USD" class="currency-btn rounded-full bg-primary text-on-primary py-sm font-label text-label-lg transition-colors duration-state-change">USD ($)</button>
+              <button type="button" id="currency-clp" data-currency="CLP" class="currency-btn rounded-full bg-transparent text-on-surface-variant py-sm font-label text-label-lg transition-colors duration-state-change hover:text-on-surface">CLP ($)</button>
+            </div>
+          </div>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Preset budget limit</span>
+            <div class="relative flex items-center">
+              <span id="limit-prefix" aria-hidden="true" class="absolute left-lg font-mono text-mono-lg text-on-surface-variant pointer-events-none">$</span>
+              <input id="setup-limit" type="number" step="0.01" min="1" required value="1250.00" inputmode="decimal" class="w-full rounded-md bg-surface-container border border-outline-variant pl-2xl pr-lg py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </label>
+
+          <!-- Over-budget behavior note -->
+          <div class="rounded-md bg-surface-container-low p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">info</span>
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Soft limit tracking</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Passing your preset limit never locks your tracker. You can keep adding expenses and see the exact amount above budget.
+              </p>
+            </div>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-xl py-md font-label transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]">
+            <span data-design-text-token="label-lg" class="text-label-lg">Save budget</span>
+          </button>
+
+          <p id="save-confirmation" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-primary text-center">
+            Budget limit saved.
+          </p>
+        </form>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'tally_budget_state_v1';
+      var nameInput = document.getElementById('setup-name');
+      var limitInput = document.getElementById('setup-limit');
+      var limitPrefix = document.getElementById('limit-prefix');
+      var currencyUsdBtn = document.getElementById('currency-usd');
+      var currencyClpBtn = document.getElementById('currency-clp');
+      var setupForm = document.getElementById('setup-form');
+      var saveConfirm = document.getElementById('save-confirmation');
+
+      var activeCurrency = 'USD';
+
+      function applyCurrencyUI(currency, resetDefault) {
+        var prevCurrency = activeCurrency;
+        activeCurrency = currency;
+
+        if (resetDefault && prevCurrency !== currency) {
+          limitInput.value = currency === 'CLP' ? '1250000' : '1250.00';
+        }
+
+        if (currency === 'CLP') {
+          currencyClpBtn.className = 'currency-btn rounded-full bg-primary text-on-primary py-sm font-label text-label-lg transition-colors duration-state-change';
+          currencyUsdBtn.className = 'currency-btn rounded-full bg-transparent text-on-surface-variant py-sm font-label text-label-lg transition-colors duration-state-change hover:text-on-surface';
+          limitPrefix.textContent = 'CLP $';
+          limitInput.step = '1';
+          limitInput.className = 'w-full rounded-md bg-surface-container border border-outline-variant pl-3xl pr-lg py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+        } else {
+          currencyUsdBtn.className = 'currency-btn rounded-full bg-primary text-on-primary py-sm font-label text-label-lg transition-colors duration-state-change';
+          currencyClpBtn.className = 'currency-btn rounded-full bg-transparent text-on-surface-variant py-sm font-label text-label-lg transition-colors duration-state-change hover:text-on-surface';
+          limitPrefix.textContent = '$';
+          limitInput.step = '0.01';
+          limitInput.className = 'w-full rounded-md bg-surface-container border border-outline-variant pl-2xl pr-lg py-md font-mono text-mono-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+        }
+      }
+
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed.projectName) nameInput.value = parsed.projectName;
+          if (parsed.currency === 'CLP' || parsed.currency === 'USD') activeCurrency = parsed.currency;
+          if (typeof parsed.limit === 'number') {
+            limitInput.value = activeCurrency === 'CLP' ? String(Math.round(parsed.limit)) : parsed.limit.toFixed(2);
+          }
+        }
+      } catch (e) {}
+
+      applyCurrencyUI(activeCurrency, false);
+
+      currencyUsdBtn.addEventListener('click', function () {
+        applyCurrencyUI('USD', true);
+      });
+      currencyClpBtn.addEventListener('click', function () {
+        applyCurrencyUI('CLP', true);
+      });
+
+      setupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nextName = nameInput.value.trim() || 'Dinner Party';
+        var nextLimit = parseFloat(limitInput.value);
+        if (isNaN(nextLimit) || nextLimit <= 0) return;
+
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var state = raw ? JSON.parse(raw) : {
+            projectName: nextName,
+            currency: activeCurrency,
+            limit: nextLimit,
+            expenses: [
+              { description: 'Florist deposit', date: '2026-12-12', cost: 340.00 },
+              { description: 'Wine case', date: '2026-12-11', cost: 390.00 },
+              { description: 'Bakery cake', date: '2026-12-10', cost: 210.00 },
+              { description: 'Linen rentals', date: '2026-12-09', cost: 145.00 }
+            ]
+          };
+          state.projectName = nextName;
+          state.currency = activeCurrency;
+          state.limit = nextLimit;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+
+        saveConfirm.hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>
