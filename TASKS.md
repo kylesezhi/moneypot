@@ -21,12 +21,12 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
 
 `mise run setup && mise run build` succeeds and produces `bin/moneypot` and `web/dist/`.
 
-- [ ] **T0.1 — Add repo hygiene files**
+- [x] **T0.1 — Add repo hygiene files**
   - Add `.gitignore` (`bin/`, `data/`, `web/node_modules/`, `web/dist/`, `.DS_Store`,
     `*.log`) and `.editorconfig` (LF, UTF-8, 2-space web / tabs Go).
   - Verify: `git status --short` does not list build output or dependencies.
 
-- [ ] **T0.2 — Add `mise.toml` with pinned tools, env, and task stubs**
+- [x] **T0.2 — Add `mise.toml` with pinned tools, env, and task stubs**
   - `go = "1.23"`, `node = "22"`; `DATA_DIR = "./data"`,
     `LISTEN_ADDR = "127.0.0.1:8002"`.
   - Add every task from PLAN §8: `setup`, `dev`, `serve`, `build`, `web:build`, `test`,
@@ -34,7 +34,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
   - Verify: `mise trust && mise install && mise tasks` lists all tasks, and
     `mise exec -- go version` / `mise exec -- node --version` show Go 1.23.x / Node 22.x.
 
-- [ ] **T0.3 — Initialize the Go module and binary skeleton**
+- [x] **T0.3 — Initialize the Go module and binary skeleton**
   - `go mod init moneypot`; add `cmd/moneypot/main.go` with a minimal `main`.
   - Verify: `go build ./... && go vet ./...`.
 
