@@ -643,7 +643,7 @@ acceptance checklist below is completed against the built binary and Docker imag
   - Verify: hand-edit a file while a screen is open, then add/edit/delete from the UI; the
     external edit is preserved and the UI reloads.
 
-- [ ] **T8.2 — Audit warnings/read-only handling**
+- [x] **T8.2 — Audit warnings/read-only handling**
   - Parse warnings and invalid headers are visible on home and tracker; content controls
     are disabled; rename/archive remain available; fixing the file restores editing.
   - Verify: fixtures for unknown header, bad date, bad amount, missing max, missing
