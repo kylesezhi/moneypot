@@ -383,7 +383,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     do fractional arithmetic.
   - Verify: `npm --prefix web run check`.
 
-- [ ] **T4.2 — Implement and test `lib/money.ts`**
+- [x] **T4.2 — Implement and test `lib/money.ts`**
   - Exact decimal string → minor units, minor units → display string:
     `$1,250.00`, `CLP $600.000`, `-$85.00`, `-CLP $11.200`; parse the user-entered
     positive cost with the selected currency exponent; reject excess precision.
