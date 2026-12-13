@@ -397,7 +397,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
   - Verify: Vitest with a mocked `fetch` asserts encoded URLs (spaces/unicode), headers,
     JSON bodies, 409 code surfacing, and stale callback invocation.
 
-- [ ] **T4.4 — Implement the history-API router**
+- [x] **T4.4 — Implement the history-API router**
   - Routes `/`, `/new`, `/b/:name`, `/b/:name/edit`, plus not-found. Decode params, handle
     back/forward and direct deep links.
   - Verify: unit tests for route matching/decoding and a manual back/forward check.
