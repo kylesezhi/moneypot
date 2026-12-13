@@ -1,7 +1,8 @@
 # Build output
 /bin/
 /moneypot
-/web/dist/
+/web/dist/*
+!/web/dist/.gitkeep
 
 # Dependencies
 /web/node_modules/

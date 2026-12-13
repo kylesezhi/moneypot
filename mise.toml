@@ -3,8 +3,8 @@ go = "1.23"
 node = "22"
 
 [env]
-DATA_DIR = "./data"
-LISTEN_ADDR = "127.0.0.1:8002"
+DATA_DIR = { default = "./data" }
+LISTEN_ADDR = { default = "127.0.0.1:8002" }
 
 [tasks.setup]
 description = "Install pinned toolchains and all dependencies"

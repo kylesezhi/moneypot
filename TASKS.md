@@ -269,75 +269,75 @@ read-only, rename, and archive tests.
 
 `go test -race ./internal/api/...` passes; a manual serve + Vite proxy smoke test works.
 
-- [ ] **T3.1 — Create the API server skeleton**
+- [x] **T3.1 — Create the API server skeleton**
   - `internal/api/server.go`: `New(store, webFS, logger)` returns an `http.Handler` using
     Go 1.23 `net/http` patterns. Register `GET /healthz` and an `/api/` stub tree.
   - Verify: `TestHealthz` returns 200 with a small JSON body.
 
-- [ ] **T3.2 — Add JSON and error helpers**
+- [x] **T3.2 — Add JSON and error helpers**
   - `writeJSON`, request decoding with unknown-field rejection, and the error envelope
     `{error:{code,message,details?}}`. Define stable codes/mappings: `invalid`,
     `not_found`, `conflict`, `stale`, `read_only`, `too_large`, `internal`.
   - Verify: `TestErrorEnvelope` asserts status/body for each mapped store error and for
     malformed JSON.
 
-- [ ] **T3.3 — Add middleware**
+- [x] **T3.3 — Add middleware**
   - Request logging with `slog` (method, path, status, duration), security headers
     (`X-Content-Type-Options: nosniff`, referrer policy, CSP), panic recovery, and a 64 KB
     request body limit via `http.MaxBytesReader`.
   - Verify: `TestMiddleware` asserts headers, a 413 for an oversized body, recovery from a
     panicking handler, and that a log line is emitted.
 
-- [ ] **T3.4 — Implement `GET /api/budgets`**
+- [x] **T3.4 — Implement `GET /api/budgets`**
   - Return summaries sorted by mtime desc, including warnings/read-only/etag and totals.
   - Verify: `TestListBudgets` creates fixtures with `t.TempDir()` and asserts the JSON
     shape, order, and empty array (not `null`) when no budgets exist.
 
-- [ ] **T3.5 — Implement `POST /api/budgets`**
+- [x] **T3.5 — Implement `POST /api/budgets`**
   - Decode `{name,max,currency}`; map validation to 400, duplicate to 409, success to 201
     with the detail body and `Location` header.
   - Verify: `TestCreateBudget` covers success, duplicate case, bad currency, bad name, and
     non-positive max.
 
-- [ ] **T3.6 — Implement `GET /api/budgets/{name}`**
+- [x] **T3.6 — Implement `GET /api/budgets/{name}`**
   - URL-decode the name; return the full detail with entries, warnings, `readOnly`, and
     etag. Missing → 404.
   - Verify: `TestGetBudget` covers clean/warning/read-only details, encoded names, and 404.
 
-- [ ] **T3.7 — Implement `PATCH /api/budgets/{name}`**
+- [x] **T3.7 — Implement `PATCH /api/budgets/{name}`**
   - Accept `{newName?, max?}`; reject `currency` and unknown fields. Require `If-Match`
     when `max` is present; allow rename-only without a body rewrite. Map stale → 409
     `stale`, read-only max → 409 `read_only`, rename conflict → 409 `conflict`.
   - Verify: `TestPatchBudget` covers rename, max, combined, currency rejection, stale,
     read-only, missing, and case-only rename.
 
-- [ ] **T3.8 — Implement `DELETE /api/budgets/{name}` as archive**
+- [x] **T3.8 — Implement `DELETE /api/budgets/{name}` as archive**
   - Archive and return 204; missing → 404; read-only archives succeed.
   - Verify: `TestArchiveBudget` checks 204, file location, collision suffix, and that the
     next list omits the budget.
 
-- [ ] **T3.9 — Implement `POST /api/budgets/{name}/entries`**
+- [x] **T3.9 — Implement `POST /api/budgets/{name}/entries`**
   - Decode `{date,amount,note}`, require `If-Match`, map stale/read-only/validation, return
     201 (or 200) with the updated detail + new etag.
   - Verify: `TestAddEntry` covers success, same-date ordering, stale, read-only, invalid
     date/amount/note, and a missing budget.
 
-- [ ] **T3.10 — Implement `PATCH /api/budgets/{name}/entries/{index}`**
+- [x] **T3.10 — Implement `PATCH /api/budgets/{name}/entries/{index}`**
   - Decode partial `{date?,amount?,note?}`; require `If-Match`; use the file-order index.
   - Verify: `TestPatchEntry` covers each field, combined patch, stale, read-only, invalid
     index, and malformed JSON.
 
-- [ ] **T3.11 — Implement `DELETE /api/budgets/{name}/entries/{index}`**
+- [x] **T3.11 — Implement `DELETE /api/budgets/{name}/entries/{index}`**
   - Require `If-Match`; return 204; map stale/read-only/bad index.
   - Verify: `TestDeleteEntry` covers success, stale, read-only, negative/non-numeric/
     out-of-range index, and a missing budget.
 
-- [ ] **T3.12 — Add `If-Match` parsing and API error-table tests**
+- [x] **T3.12 — Add `If-Match` parsing and API error-table tests**
   - Centralize etag parsing (`quotes`/weak tags rejected or normalized) and assert the
     complete status/code matrix for every endpoint.
   - Verify: `go test ./internal/api -run 'TestIfMatch|TestErrorMatrix'`.
 
-- [ ] **T3.13 — Implement embedded SPA serving**
+- [x] **T3.13 — Implement embedded SPA serving**
   - Add `web/embed.go` (package `web`) with `//go:embed all:dist`, pass its FS to the API.
     Serve hashed assets with long immutable caching, `index.html` with `no-cache`, and
     `index.html` for non-API deep links. Unknown `/api/*` and missing assets return 404,
@@ -346,26 +346,26 @@ read-only, rename, and archive tests.
     asset, unknown API path, and cache headers. Dev keeps a `web/dist/.gitkeep` so `go
     build` works before the first web build.
 
-- [ ] **T3.14 — Wire `cmd/moneypot/main.go`**
+- [x] **T3.14 — Wire `cmd/moneypot/main.go`**
   - Read `DATA_DIR` (default `./data`) and `LISTEN_ADDR` (default `0.0.0.0:8002`), create
     the data dir, construct store/API, log startup, warn loudly on non-loopback bind, and
     support graceful shutdown on SIGINT/SIGTERM.
   - Verify: `DATA_DIR=/tmp/mp LISTEN_ADDR=127.0.0.1:8002 mise run serve`, then
     `curl -fsS http://127.0.0.1:8002/healthz` returns 200; Ctrl-C exits cleanly.
 
-- [ ] **T3.15 — Add the `healthcheck` subcommand**
+- [x] **T3.15 — Add the `healthcheck` subcommand**
   - `moneypot healthcheck` calls `http://127.0.0.1:8002/healthz` and exits 0/1 without a
     shell or curl. Reuse the same logic the container will call.
   - Verify: with the server running, `go run ./cmd/moneypot healthcheck` exits 0; stopped,
     it exits non-zero.
 
-- [ ] **T3.16 — Verify the Vite proxy dev loop**
+- [x] **T3.16 — Verify the Vite proxy dev loop**
   - Run `mise run serve` and `mise run dev` in separate shells.
   - Verify: `curl -fsS http://127.0.0.1:5173/healthz` and
     `curl -fsS http://127.0.0.1:5173/api/budgets` reach the Go server; a browser at
     `:5173` shows the SPA shell.
 
-- [ ] **T3.17 — Run the backend gate**
+- [x] **T3.17 — Run the backend gate**
   - Verify: `go test -race ./... && go vet ./...`.
 
 ---
