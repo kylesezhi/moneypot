@@ -610,7 +610,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
     healthcheck calling `moneypot healthcheck`.
   - Verify: `docker compose config` is valid.
 
-- [ ] **T7.5 — Smoke-test the container**
+- [x] **T7.5 — Smoke-test the container**
   - `mkdir -p data && chown 1000:1000 data`; build/up; create and mutate a budget through
     the API; restart the container and confirm persistence; inspect health.
   - Verify: `curl /healthz`, `docker inspect` health status is healthy, image size
