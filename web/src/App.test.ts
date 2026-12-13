@@ -89,7 +89,8 @@ describe('App', () => {
 
     expect(window.location.pathname).toBe('/new');
     expect(text()).toContain('Budget setup');
-    expect(text()).toContain('Create a budget');
+    expect(text()).toContain('Trip or project name');
+    expect(text()).toContain('Save budget');
 
     unmount(component);
   });
