@@ -649,7 +649,7 @@ acceptance checklist below is completed against the built binary and Docker imag
   - Verify: fixtures for unknown header, bad date, bad amount, missing max, missing
     currency, and invalid currency.
 
-- [ ] **T8.3 — Audit empty/loading/error states**
+- [x] **T8.3 — Audit empty/loading/error states**
   - All screens have initial loading, empty, API-error, 404, and stale states with retry
     where useful.
   - Verify: stop the server, use unknown routes/names, and use an empty data dir.
