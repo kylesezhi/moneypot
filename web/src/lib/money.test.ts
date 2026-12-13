@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { currencyExponent, formatMinor, parseCost, parseMinor } from './money';
+import { currencyExponent, formatMinor, minorToDecimal, parseCost, parseMinor } from './money';
 
 describe('currencyExponent', () => {
   it('uses two decimals for USD and none for CLP', () => {
@@ -70,6 +70,25 @@ describe('parseCost', () => {
     expect(() => parseCost('-1', 'USD')).toThrow(/greater than zero/);
     expect(() => parseCost('1.234', 'USD')).toThrow(/decimal places/);
     expect(() => parseCost('1.5', 'CLP')).toThrow(/decimal places/);
+  });
+});
+
+describe('minorToDecimal', () => {
+  it.each([
+    [34000, 'USD', '340.00'],
+    [5, 'USD', '0.05'],
+    [1500, 'CLP', '1500'],
+    [0, 'USD', '0.00'],
+    [-11200, 'CLP', '11200'],
+    [-8500, 'USD', '85.00'],
+  ] as const)('renders %i %s as %s', (minor, currency, expected) => {
+    expect(minorToDecimal(minor, currency)).toBe(expected);
+  });
+
+  it('round-trips the magnitude through parseMinor', () => {
+    for (const minor of [0, 1, 99, 12345, -8500]) {
+      expect(parseMinor(minorToDecimal(minor, 'USD'), 2)).toBe(Math.abs(minor));
+    }
   });
 });
 

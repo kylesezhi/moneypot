@@ -29,6 +29,17 @@ function detail(overrides: Partial<BudgetDetail> = {}): BudgetDetail {
   };
 }
 
+function entryDetail(overrides: Partial<BudgetDetail> = {}): BudgetDetail {
+  return detail({
+    entryCount: 2,
+    entries: [
+      { index: 0, date: '2026-12-09', amount: -14500, note: 'Linen rentals' },
+      { index: 1, date: '2026-12-12', amount: -34000, note: 'Florist deposit' },
+    ],
+    ...overrides,
+  });
+}
+
 async function settle(): Promise<void> {
   await tick();
   await tick();
@@ -56,8 +67,16 @@ function setInput(id: string, value: string): void {
 }
 
 function submitForm(): void {
-  const form = document.querySelector('form') as HTMLFormElement;
-  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  const form =
+    document.querySelector<HTMLFormElement>('[role="dialog"] form') ??
+    document.querySelector<HTMLFormElement>('form');
+  form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+}
+
+function openEditRow(note: string): void {
+  const row = document.querySelector<HTMLButtonElement>(`[aria-label="Edit ${note}"]`);
+  row?.click();
+  flushSync();
 }
 
 describe('BudgetTracker', () => {
@@ -331,6 +350,128 @@ describe('BudgetTracker', () => {
     expect((document.getElementById('expense-description') as HTMLInputElement).value).toBe(
       'Coffee',
     );
+    unmount(component);
+  });
+
+  it('opens a prefilled edit modal and cancel sends nothing', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    const update = vi.spyOn(api, 'updateEntry');
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Florist deposit');
+    expect(document.getElementById('edit-note')).not.toBeNull();
+    expect((document.getElementById('edit-note') as HTMLInputElement).value).toBe(
+      'Florist deposit',
+    );
+    expect((document.getElementById('edit-date') as HTMLInputElement).value).toBe('2026-12-12');
+    expect((document.getElementById('edit-amount') as HTMLInputElement).value).toBe('340.00');
+
+    const cancel = Array.from(document.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Cancel',
+    );
+    cancel?.click();
+    await settle();
+
+    expect(document.getElementById('edit-note')).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('saves note, date, and amount together and updates the row', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    const update = vi.spyOn(api, 'updateEntry').mockResolvedValue(
+      entryDetail({
+        entries: [
+          { index: 0, date: '2026-12-09', amount: -14500, note: 'Linen rentals' },
+          { index: 1, date: '2026-12-13', amount: -35550, note: 'Flowers' },
+        ],
+      }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Florist deposit');
+    setInput('edit-note', 'Flowers');
+    setInput('edit-date', '2026-12-13');
+    setInput('edit-amount', '355.50');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith(
+      'Dinner Party',
+      1,
+      { date: '2026-12-13', amount: -35550, note: 'Flowers' },
+      'sha256:abc',
+    );
+    expect(document.getElementById('edit-note')).toBeNull();
+    expect(document.body.textContent).toContain('Flowers');
+    expect(document.body.textContent).toContain('Dec 13, 2026');
+    expect(document.body.textContent).toContain('-$355.50');
+    unmount(component);
+  });
+
+  it('preserves the original sign when editing a hand-added credit', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(
+      entryDetail({
+        entries: [{ index: 0, date: '2026-12-10', amount: 5000, note: 'Deposit refund' }],
+      }),
+    );
+    const update = vi.spyOn(api, 'updateEntry').mockResolvedValue(entryDetail());
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Deposit refund');
+    expect((document.getElementById('edit-amount') as HTMLInputElement).value).toBe('50.00');
+    setInput('edit-amount', '75');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith(
+      'Dinner Party',
+      0,
+      { date: '2026-12-10', amount: 7500, note: 'Deposit refund' },
+      'sha256:abc',
+    );
+    unmount(component);
+  });
+
+  it('rejects an invalid edited amount without a request', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    const update = vi.spyOn(api, 'updateEntry');
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Florist deposit');
+    setInput('edit-amount', '0');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('cost must be greater than zero');
+    expect(update).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('keeps the edit modal open with an API error', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    vi.spyOn(api, 'updateEntry').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Florist deposit');
+    setInput('edit-note', 'Flowers');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.getElementById('edit-note')).not.toBeNull();
+    expect(document.body.textContent).toContain('Could not save expense');
+    expect(document.body.textContent).toContain('file changed');
     unmount(component);
   });
 });

@@ -107,6 +107,23 @@ export function formatMinor(minor: number, currency: Currency): string {
   return (negative ? '-' : '') + prefix + digits;
 }
 
+/** Render minor units as an unsigned plain decimal string for form inputs. */
+export function minorToDecimal(minor: number, currency: Currency): string {
+  if (!Number.isSafeInteger(minor)) {
+    throw new Error('amount is out of range');
+  }
+
+  const exponent = currencyExponent(currency);
+  const scale = 10 ** exponent;
+  const magnitude = Math.abs(minor);
+  const whole = Math.floor(magnitude / scale);
+  if (exponent === 0) {
+    return String(whole);
+  }
+  const fraction = magnitude % scale;
+  return `${whole}.${String(fraction).padStart(exponent, '0')}`;
+}
+
 function isDigits(value: string): boolean {
   return /^[0-9]+$/.test(value);
 }

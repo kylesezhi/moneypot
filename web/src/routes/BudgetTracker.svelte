@@ -6,14 +6,15 @@
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
   import Field from '../lib/components/Field.svelte';
   import Icon from '../lib/components/Icon.svelte';
+  import Modal from '../lib/components/Modal.svelte';
   import OverBudgetAlert from '../lib/components/OverBudgetAlert.svelte';
   import ProgressMeter from '../lib/components/ProgressMeter.svelte';
   import WarningBanner from '../lib/components/WarningBanner.svelte';
   import { formatDateLabel, isValidIsoDate, todayIso } from '../lib/dates';
   import { errorMessage, isNotFound } from '../lib/errors';
-  import { parseCost, formatMinor } from '../lib/money';
+  import { formatMinor, minorToDecimal, parseCost } from '../lib/money';
   import { toasts } from '../lib/toasts.svelte';
-  import type { BudgetDetail } from '../lib/types';
+  import type { BudgetDetail, Entry } from '../lib/types';
 
   interface Props {
     name: string;
@@ -36,6 +37,16 @@
   let costError = $state<string | undefined>();
   let formError = $state<string | null>(null);
   let saving = $state(false);
+
+  let editing = $state<Entry | null>(null);
+  let editNote = $state('');
+  let editDate = $state('');
+  let editAmount = $state('');
+  let editNoteError = $state<string | undefined>();
+  let editDateError = $state<string | undefined>();
+  let editAmountError = $state<string | undefined>();
+  let editError = $state<string | null>(null);
+  let savingEdit = $state(false);
 
   const readOnly = $derived(detail?.readOnly ?? false);
   const sortedEntries = $derived(
@@ -120,6 +131,67 @@
       formError = errorMessage(failure);
     } finally {
       saving = false;
+    }
+  }
+
+  function openEdit(entry: Entry): void {
+    if (!detail || readOnly) {
+      return;
+    }
+    editing = entry;
+    editNote = entry.note;
+    editDate = entry.date;
+    editAmount = minorToDecimal(entry.amount, detail.currency);
+    editNoteError = undefined;
+    editDateError = undefined;
+    editAmountError = undefined;
+    editError = null;
+  }
+
+  function closeEdit(): void {
+    editing = null;
+    editError = null;
+  }
+
+  async function saveEdit(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const current = editing;
+    if (!current || !detail || savingEdit) {
+      return;
+    }
+
+    editNoteError =
+      editNote.trim().length > 500 ? 'Description must be 500 characters or less.' : undefined;
+    editDateError = isValidIsoDate(editDate) ? undefined : 'Enter a valid date.';
+    editAmountError = undefined;
+    editError = null;
+
+    let amount = 0;
+    try {
+      const magnitude = parseCost(editAmount, detail.currency);
+      amount = current.amount < 0 ? -magnitude : magnitude;
+    } catch (failure) {
+      editAmountError = failure instanceof Error ? failure.message : 'Enter a valid cost.';
+    }
+
+    if (editNoteError || editDateError || editAmountError) {
+      return;
+    }
+
+    savingEdit = true;
+    try {
+      detail = await api.updateEntry(
+        detail.name,
+        current.index,
+        { date: editDate, amount, note: editNote.trim() },
+        detail.etag,
+      );
+      editing = null;
+      toasts.success('Expense updated');
+    } catch (failure) {
+      editError = errorMessage(failure);
+    } finally {
+      savingEdit = false;
     }
   }
 </script>
@@ -258,7 +330,9 @@
             >
               <button
                 type="button"
-                class="flex min-w-0 flex-1 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onclick={() => openEdit(entry)}
+                disabled={readOnly}
+                class="flex min-w-0 flex-1 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
                 aria-label={`Edit ${entry.note || 'expense'}`}
               >
                 <span class="flex min-w-0 flex-col gap-xs">
@@ -288,5 +362,62 @@
         </ul>
       {/if}
     </section>
+
+    <Modal
+      open={editing !== null}
+      title="Edit expense"
+      description="Update the description, date, or cost."
+      onClose={closeEdit}
+      initialFocus="#edit-note"
+    >
+      <form class="flex flex-col gap-lg" onsubmit={saveEdit}>
+        {#if editError}
+          <ErrorBanner message={editError} title="Could not save expense" />
+        {/if}
+
+        <Field
+          id="edit-note"
+          label="Description"
+          bind:value={editNote}
+          disabled={savingEdit}
+          error={editNoteError}
+          maxlength={500}
+          autocomplete="off"
+        />
+
+        <div class="grid grid-cols-2 gap-md">
+          <Field
+            id="edit-date"
+            label="Date"
+            type="date"
+            bind:value={editDate}
+            required
+            disabled={savingEdit}
+            error={editDateError}
+            inputClass="font-mono text-mono-sm tabular-nums"
+          />
+
+          <Field
+            id="edit-amount"
+            label="Cost"
+            type="text"
+            bind:value={editAmount}
+            required
+            disabled={savingEdit}
+            error={editAmountError}
+            prefix={costPrefix}
+            mono
+            inputmode="decimal"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <Button variant="secondary" onclick={closeEdit} disabled={savingEdit}>Cancel</Button>
+          <Button type="submit" disabled={savingEdit}>
+            {savingEdit ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   {/if}
 </section>
