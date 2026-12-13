@@ -423,7 +423,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     and a top bar slot. Keep the reference's mobile proportions.
   - Verify: manual check at 390×844 and desktop width; no horizontal scroll.
 
-- [ ] **T4.9 — Build the base UI components**
+- [x] **T4.9 — Build the base UI components**
   - Button (primary/secondary/danger/disabled, 44px targets), Card, Field, and Currency
     toggle. Port copy/tokens from the reference.
   - Verify: a temporary demo route or gallery renders every state; `check`/`build` pass.
