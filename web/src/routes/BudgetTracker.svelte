@@ -12,7 +12,7 @@
   import ProgressMeter from '../lib/components/ProgressMeter.svelte';
   import WarningBanner from '../lib/components/WarningBanner.svelte';
   import { formatDateLabel, isValidIsoDate, todayIso } from '../lib/dates';
-  import { errorMessage, isNotFound } from '../lib/errors';
+  import { STALE_MESSAGE, errorMessage, isNotFound, isStale } from '../lib/errors';
   import { formatMinor, minorToDecimal, parseCost } from '../lib/money';
   import { toasts } from '../lib/toasts.svelte';
   import type { BudgetDetail, Entry } from '../lib/types';
@@ -123,9 +123,10 @@
     }
 
     saving = true;
+    const budgetName = detail.name;
     try {
       detail = await api.addEntry(
-        detail.name,
+        budgetName,
         { date, amount, note: description.trim() },
         detail.etag,
       );
@@ -133,7 +134,14 @@
       cost = '';
       toasts.success('Expense added');
     } catch (failure) {
-      formError = errorMessage(failure);
+      if (isStale(failure)) {
+        // Someone changed the file after this screen loaded it. Keep the typed
+        // values, but drop the rejected write and show the latest file.
+        toasts.error(STALE_MESSAGE);
+        await load(budgetName);
+      } else {
+        formError = errorMessage(failure);
+      }
     } finally {
       saving = false;
     }
@@ -184,17 +192,27 @@
     }
 
     savingEdit = true;
+    const budgetName = detail.name;
+    const etag = detail.etag;
     try {
       detail = await api.updateEntry(
-        detail.name,
+        budgetName,
         current.index,
         { date: editDate, amount, note: editNote.trim() },
-        detail.etag,
+        etag,
       );
       editing = null;
       toasts.success('Expense updated');
     } catch (failure) {
-      editError = errorMessage(failure);
+      if (isStale(failure)) {
+        // The row may have moved or changed on disk; close the stale draft and
+        // refresh rather than retrying against the old index/etag.
+        editing = null;
+        toasts.error(STALE_MESSAGE);
+        await load(budgetName);
+      } else {
+        editError = errorMessage(failure);
+      }
     } finally {
       savingEdit = false;
     }
@@ -228,7 +246,13 @@
       toasts.success('Expense deleted');
       await load(budget.name);
     } catch (failure) {
-      deleteError = errorMessage(failure);
+      if (isStale(failure)) {
+        pendingDelete = null;
+        toasts.error(STALE_MESSAGE);
+        await load(budget.name);
+      } else {
+        deleteError = errorMessage(failure);
+      }
     } finally {
       deleting = false;
     }

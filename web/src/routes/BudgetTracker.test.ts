@@ -366,6 +366,34 @@ describe('BudgetTracker', () => {
     unmount(component);
   });
 
+  it('reloads instead of overwriting after a stale add', async () => {
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(detail())
+      .mockResolvedValueOnce(detail({ etag: 'sha256:def' }));
+    vi.spyOn(api, 'addEntry').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    setInput('expense-description', 'Coffee');
+    setInput('expense-cost', '3');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(toasts.items.map((toast) => toast.message)).toContain(
+      'This file changed on disk. Reloaded the latest version instead of overwriting it.',
+    );
+    expect((document.getElementById('expense-description') as HTMLInputElement).value).toBe(
+      'Coffee',
+    );
+    expect((document.getElementById('expense-cost') as HTMLInputElement).value).toBe('3');
+    unmount(component);
+  });
+
   it('opens a prefilled edit modal and cancel sends nothing', async () => {
     vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
     const update = vi.spyOn(api, 'updateEntry');
@@ -468,10 +496,10 @@ describe('BudgetTracker', () => {
     unmount(component);
   });
 
-  it('keeps the edit modal open with an API error', async () => {
+  it('keeps the edit modal open with a non-stale API error', async () => {
     vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
     vi.spyOn(api, 'updateEntry').mockRejectedValue(
-      new ApiError(409, { code: 'stale', message: 'file changed' }),
+      new ApiError(400, { code: 'invalid', message: 'invalid entry' }),
     );
     const component = mountScreen();
     await settle();
@@ -484,7 +512,32 @@ describe('BudgetTracker', () => {
 
     expect(document.getElementById('edit-note')).not.toBeNull();
     expect(document.body.textContent).toContain('Could not save expense');
-    expect(document.body.textContent).toContain('file changed');
+    expect(document.body.textContent).toContain('invalid entry');
+    unmount(component);
+  });
+
+  it('closes the edit modal and reloads after a stale edit', async () => {
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(entryDetail())
+      .mockResolvedValueOnce(entryDetail({ etag: 'sha256:def' }));
+    vi.spyOn(api, 'updateEntry').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    openEditRow('Florist deposit');
+    setInput('edit-note', 'Flowers');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(toasts.items.map((toast) => toast.message)).toContain(
+      'This file changed on disk. Reloaded the latest version instead of overwriting it.',
+    );
     unmount(component);
   });
 
@@ -551,7 +604,7 @@ describe('BudgetTracker', () => {
   it('shows a delete error and keeps the dialog open', async () => {
     vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
     vi.spyOn(api, 'deleteEntry').mockRejectedValue(
-      new ApiError(409, { code: 'stale', message: 'file changed' }),
+      new ApiError(400, { code: 'invalid', message: 'invalid entry' }),
     );
     const component = mountScreen();
     await settle();
@@ -562,7 +615,30 @@ describe('BudgetTracker', () => {
 
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
     expect(document.body.textContent).toContain('Could not delete expense');
-    expect(document.body.textContent).toContain('file changed');
+    expect(document.body.textContent).toContain('invalid entry');
+    unmount(component);
+  });
+
+  it('closes the delete dialog and reloads after a stale delete', async () => {
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(entryDetail())
+      .mockResolvedValueOnce(entryDetail({ etag: 'sha256:def' }));
+    vi.spyOn(api, 'deleteEntry').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    openDeleteRow('Florist deposit');
+    dialogButton('Delete')?.click();
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(toasts.items.map((toast) => toast.message)).toContain(
+      'This file changed on disk. Reloaded the latest version instead of overwriting it.',
+    );
     unmount(component);
   });
 

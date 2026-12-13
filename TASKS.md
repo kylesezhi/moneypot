@@ -637,7 +637,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
 `mise run setup && mise run test && mise run build` passes from a clean state, then the
 acceptance checklist below is completed against the built binary and Docker image.
 
-- [ ] **T8.1 — Audit stale-edit handling**
+- [x] **T8.1 — Audit stale-edit handling**
   - Every mutation surfaces 409 `stale` as a “file changed, reloaded” toast and refetches
     instead of clobbering.
   - Verify: hand-edit a file while a screen is open, then add/edit/delete from the UI; the

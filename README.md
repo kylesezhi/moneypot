@@ -145,6 +145,14 @@ adding, editing, and deleting entries, but renaming and archiving remain
 available. Fix the file by hand and reload the page to restore editing. Writes
 are blocked while warnings exist so malformed data is never silently dropped.
 
+### Concurrent hand edits
+
+Every load carries a content-hash `ETag`; every save sends that hash back. If a
+budget file changed after the screen loaded it, the server rejects the save with
+`409 stale` and leaves the file untouched. The app shows a “file changed” toast
+and reloads the latest version instead of overwriting the hand edit. Reapply your
+change against the reloaded data.
+
 ### Archive
 
 Archiving a budget moves its file to `data/archive/<name>.txt` instead of

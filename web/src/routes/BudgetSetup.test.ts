@@ -309,6 +309,33 @@ describe('BudgetSetup edit', () => {
     unmount(component);
   });
 
+  it('reloads the latest limit after a stale update', async () => {
+    prepare();
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(editDetail)
+      .mockResolvedValueOnce({ ...editDetail, max: 130000, remaining: 21500, etag: 'sha256:def' });
+    vi.spyOn(api, 'updateBudget').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    setInput('setup-limit', '1500');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(toasts.items.map((toast) => toast.message)).toContain(
+      'This file changed on disk. Reloaded the latest version instead of overwriting it.',
+    );
+    expect((document.getElementById('setup-limit') as HTMLInputElement).value).toBe('1300.00');
+    expect(onNavigate).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
   it('renames without sending a max change', async () => {
     prepare();
     const update = vi.spyOn(api, 'updateBudget').mockResolvedValue({ ...editDetail, name: 'Food' });
@@ -438,8 +465,12 @@ describe('BudgetSetup edit', () => {
     unmount(component);
   });
 
-  it('keeps the archive dialog open on a stale error', async () => {
+  it('reloads and keeps the archive dialog open on a stale error', async () => {
     prepare();
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(editDetail)
+      .mockResolvedValueOnce({ ...editDetail, etag: 'sha256:def' });
     vi.spyOn(api, 'archiveBudget').mockRejectedValue(
       new ApiError(409, { code: 'stale', message: 'file changed' }),
     );
@@ -451,9 +482,11 @@ describe('BudgetSetup edit', () => {
     clickButton('Archive', document.querySelector('[role="dialog"]') as HTMLElement);
     await settle();
 
+    expect(get).toHaveBeenCalledTimes(2);
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(document.body.textContent).toContain('Could not archive budget');
-    expect(document.body.textContent).toContain('file changed');
+    expect(toasts.items.map((toast) => toast.message)).toContain(
+      'This file changed on disk. Reloaded the latest version instead of overwriting it.',
+    );
     expect(onNavigate).not.toHaveBeenCalled();
     unmount(component);
   });

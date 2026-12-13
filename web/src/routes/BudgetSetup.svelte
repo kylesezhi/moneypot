@@ -9,7 +9,7 @@
   import Field from '../lib/components/Field.svelte';
   import Icon from '../lib/components/Icon.svelte';
   import Modal from '../lib/components/Modal.svelte';
-  import { errorMessage, isNotFound } from '../lib/errors';
+  import { STALE_MESSAGE, errorMessage, isNotFound, isStale } from '../lib/errors';
   import { currencyExponent, minorToDecimal, parseMinor } from '../lib/money';
   import { budgetHref } from '../lib/router';
   import { toasts } from '../lib/toasts.svelte';
@@ -186,7 +186,13 @@
       toasts.success('Budget updated');
       onNavigate(budgetHref(updated.name));
     } catch (failure) {
-      if (failure instanceof ApiError && (failure.status === 409 || failure.code === 'conflict')) {
+      if (isStale(failure)) {
+        const target = current?.name ?? name;
+        toasts.error(STALE_MESSAGE);
+        if (target) {
+          await loadDetail(target);
+        }
+      } else if (failure instanceof ApiError && failure.code === 'conflict') {
         nameError = 'A budget with this name already exists.';
       } else {
         formError = errorMessage(failure);
@@ -225,6 +231,11 @@
         showArchive = false;
         toasts.error('That budget no longer exists.');
         onNavigate('/');
+      } else if (isStale(failure)) {
+        // Archive does not rewrite content, but if a proxy or future change
+        // rejects the validator, refresh and keep the confirmation open.
+        toasts.error(STALE_MESSAGE);
+        await loadDetail(detail.name);
       } else {
         archiveError = errorMessage(failure);
       }
