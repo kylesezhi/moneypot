@@ -4,7 +4,9 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from '../lib/api';
-import type { BudgetSummary } from '../lib/types';
+import { ApiError } from '../lib/api';
+import { toasts } from '../lib/toasts.svelte';
+import type { BudgetDetail, BudgetSummary } from '../lib/types';
 import BudgetSetup from './BudgetSetup.svelte';
 
 const summary: BudgetSummary = {
@@ -23,16 +25,22 @@ const summary: BudgetSummary = {
   etag: 'sha256:abc',
 };
 
+const detail: BudgetDetail = {
+  ...summary,
+  name: 'Dinner Party',
+  entries: [],
+};
+
 async function settle(): Promise<void> {
   await tick();
   await tick();
   flushSync();
 }
 
-function mountCreate() {
+function mountCreate(onNavigate: (path: string) => void = () => {}) {
   return mount(BudgetSetup, {
     target: document.body,
-    props: { mode: 'create', onNavigate: () => {} },
+    props: { mode: 'create', onNavigate },
   });
 }
 
@@ -49,6 +57,7 @@ function submitForm(): void {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  toasts.clear();
   document.body.innerHTML = '';
 });
 
@@ -132,6 +141,106 @@ describe('BudgetSetup create', () => {
     await settle();
 
     expect(document.body.textContent).toContain('at most 0 decimal places');
+    unmount(component);
+  });
+
+  it('creates a USD budget with a trimmed name and opens the tracker', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    const create = vi.spyOn(api, 'createBudget').mockResolvedValue(detail);
+    const onNavigate = vi.fn();
+    const component = mountCreate(onNavigate);
+    await settle();
+
+    setInput('setup-name', '  Dinner Party ');
+    setInput('setup-limit', '1250.00');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(create).toHaveBeenCalledWith({
+      name: 'Dinner Party',
+      max: 125000,
+      currency: 'USD',
+    });
+    expect(onNavigate).toHaveBeenCalledWith('/b/Dinner%20Party');
+    unmount(component);
+  });
+
+  it('creates a CLP budget with whole-unit minor amounts', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    const create = vi.spyOn(api, 'createBudget').mockResolvedValue({
+      ...detail,
+      name: 'Patagonia Trip',
+      currency: 'CLP',
+      currencyExponent: 0,
+      max: 600000,
+      remaining: 600000,
+      entries: [],
+    });
+    const onNavigate = vi.fn();
+    const component = mountCreate(onNavigate);
+    await settle();
+
+    const clp = Array.from(document.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('CLP'),
+    );
+    clp?.click();
+    await settle();
+
+    setInput('setup-name', 'Patagonia Trip');
+    setInput('setup-limit', '600000');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(create).toHaveBeenCalledWith({
+      name: 'Patagonia Trip',
+      max: 600000,
+      currency: 'CLP',
+    });
+    expect(onNavigate).toHaveBeenCalledWith('/b/Patagonia%20Trip');
+    unmount(component);
+  });
+
+  it('surfaces a duplicate 409 inline and keeps the form state', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    vi.spyOn(api, 'createBudget').mockRejectedValue(
+      new ApiError(409, { code: 'conflict', message: 'budget already exists' }),
+    );
+    const onNavigate = vi.fn();
+    const component = mountCreate(onNavigate);
+    await settle();
+
+    setInput('setup-name', 'Groceries');
+    setInput('setup-limit', '25');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('A budget with this name already exists.');
+    expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Groceries');
+    expect((document.getElementById('setup-limit') as HTMLInputElement).value).toBe('25');
+    expect(onNavigate).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('shows an API error without losing form state', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    vi.spyOn(api, 'createBudget').mockRejectedValue(
+      new ApiError(500, { code: 'internal', message: 'disk full' }),
+    );
+    const component = mountCreate();
+    await settle();
+
+    setInput('setup-name', 'Groceries');
+    setInput('setup-limit', '25');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('Could not create budget');
+    expect(document.body.textContent).toContain('disk full');
+    expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Groceries');
     unmount(component);
   });
 });

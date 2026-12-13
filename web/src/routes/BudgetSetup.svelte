@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '../lib/api';
+  import { ApiError, api } from '../lib/api';
   import AppLink from '../lib/components/AppLink.svelte';
   import Button from '../lib/components/Button.svelte';
   import Card from '../lib/components/Card.svelte';
@@ -8,8 +8,17 @@
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
   import Field from '../lib/components/Field.svelte';
   import Icon from '../lib/components/Icon.svelte';
+  import { errorMessage } from '../lib/errors';
+  import { currencyExponent, parseMinor } from '../lib/money';
+  import { budgetHref } from '../lib/router';
+  import { toasts } from '../lib/toasts.svelte';
   import type { Currency } from '../lib/types';
-  import { isDuplicateBudgetName, validateBudgetName, validateLimit } from '../lib/validation';
+  import {
+    isDuplicateBudgetName,
+    normalizeBudgetName,
+    validateBudgetName,
+    validateLimit,
+  } from '../lib/validation';
 
   interface Props {
     mode: 'create' | 'edit';
@@ -59,8 +68,11 @@
     limitError = undefined;
   }
 
-  function submit(event: SubmitEvent): void {
+  async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    if (!isCreate || saving) {
+      return;
+    }
     formError = null;
 
     nameError = validateBudgetName(budgetName) ?? undefined;
@@ -71,6 +83,33 @@
 
     if (nameError || limitError) {
       return;
+    }
+
+    let max: number;
+    try {
+      max = parseMinor(limit.trim(), currencyExponent(currency));
+    } catch (failure) {
+      limitError = failure instanceof Error ? failure.message : 'Enter a valid limit.';
+      return;
+    }
+
+    saving = true;
+    try {
+      const created = await api.createBudget({
+        name: normalizeBudgetName(budgetName),
+        max,
+        currency,
+      });
+      toasts.success('Budget created');
+      onNavigate(budgetHref(created.name));
+    } catch (failure) {
+      if (failure instanceof ApiError && (failure.status === 409 || failure.code === 'conflict')) {
+        nameError = 'A budget with this name already exists.';
+      } else {
+        formError = errorMessage(failure);
+      }
+    } finally {
+      saving = false;
     }
   }
 </script>
