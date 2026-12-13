@@ -69,6 +69,14 @@ function submitForm(): void {
   form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 
+function clickButton(label: string, root: ParentNode = document): void {
+  const button = Array.from(root.querySelectorAll('button')).find(
+    (candidate) => candidate.textContent?.trim() === label,
+  );
+  button?.click();
+  flushSync();
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
   toasts.clear();
@@ -395,6 +403,75 @@ describe('BudgetSetup edit', () => {
     await settle();
 
     expect(update).toHaveBeenCalledWith('Dinner Party', { newName: 'Food' }, 'sha256:abc');
+    unmount(component);
+  });
+
+  it('archives after confirmation and returns home', async () => {
+    prepare();
+    const archive = vi.spyOn(api, 'archiveBudget').mockResolvedValue();
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    clickButton('Archive budget');
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    clickButton('Archive', document.querySelector('[role="dialog"]') as HTMLElement);
+    await settle();
+
+    expect(archive).toHaveBeenCalledWith('Dinner Party', 'sha256:abc');
+    expect(onNavigate).toHaveBeenCalledWith('/');
+    unmount(component);
+  });
+
+  it('cancels archiving without a request', async () => {
+    prepare();
+    const archive = vi.spyOn(api, 'archiveBudget');
+    const component = mountEdit('Dinner Party');
+    await settle();
+
+    clickButton('Archive budget');
+    clickButton('Cancel', document.querySelector('[role="dialog"]') as HTMLElement);
+    await settle();
+
+    expect(archive).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    unmount(component);
+  });
+
+  it('keeps the archive dialog open on a stale error', async () => {
+    prepare();
+    vi.spyOn(api, 'archiveBudget').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    clickButton('Archive budget');
+    clickButton('Archive', document.querySelector('[role="dialog"]') as HTMLElement);
+    await settle();
+
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.body.textContent).toContain('Could not archive budget');
+    expect(document.body.textContent).toContain('file changed');
+    expect(onNavigate).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('returns home when the budget was already archived elsewhere', async () => {
+    prepare();
+    vi.spyOn(api, 'archiveBudget').mockRejectedValue(
+      new ApiError(404, { code: 'not_found', message: 'budget not found' }),
+    );
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    clickButton('Archive budget');
+    clickButton('Archive', document.querySelector('[role="dialog"]') as HTMLElement);
+    await settle();
+
+    expect(onNavigate).toHaveBeenCalledWith('/');
     unmount(component);
   });
 });

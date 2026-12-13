@@ -8,6 +8,7 @@
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
   import Field from '../lib/components/Field.svelte';
   import Icon from '../lib/components/Icon.svelte';
+  import Modal from '../lib/components/Modal.svelte';
   import { errorMessage, isNotFound } from '../lib/errors';
   import { currencyExponent, minorToDecimal, parseMinor } from '../lib/money';
   import { budgetHref } from '../lib/router';
@@ -42,6 +43,10 @@
   let loadError = $state<string | null>(null);
   let notFound = $state(false);
   let requestId = 0;
+
+  let showArchive = $state(false);
+  let archiving = $state(false);
+  let archiveError = $state<string | null>(null);
 
   const isCreate = $derived(mode === 'create');
   const readOnly = $derived(detail?.readOnly ?? false);
@@ -190,6 +195,43 @@
       saving = false;
     }
   }
+
+  function openArchive(): void {
+    archiveError = null;
+    showArchive = true;
+  }
+
+  function closeArchive(): void {
+    if (archiving) {
+      return;
+    }
+    showArchive = false;
+    archiveError = null;
+  }
+
+  async function confirmArchive(): Promise<void> {
+    if (!detail || archiving) {
+      return;
+    }
+    archiving = true;
+    archiveError = null;
+    try {
+      await api.archiveBudget(detail.name, detail.etag);
+      showArchive = false;
+      toasts.success('Budget archived');
+      onNavigate('/');
+    } catch (failure) {
+      if (isNotFound(failure)) {
+        showArchive = false;
+        toasts.error('That budget no longer exists.');
+        onNavigate('/');
+      } else {
+        archiveError = errorMessage(failure);
+      }
+    } finally {
+      archiving = false;
+    }
+  }
 </script>
 
 <section class="flex flex-col gap-xl" aria-label="Budget setup">
@@ -291,5 +333,43 @@
         </Button>
       </form>
     </Card>
+
+    {#if !isCreate && detail}
+      <Card tone="error" padding="lg" class="flex flex-col gap-md">
+        <div class="flex items-start gap-md">
+          <Icon name="archive" class="mt-xs shrink-0" />
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-headline text-title-md text-on-error-container">Danger zone</h2>
+            <p class="font-body text-body-sm text-on-error-container/80 text-pretty">
+              Archiving moves this budget to <code class="font-mono">data/archive/</code> and hides it
+              from the app. The file is kept for backup.
+            </p>
+          </div>
+        </div>
+        <Button variant="danger" class="w-full" onclick={openArchive}>Archive budget</Button>
+      </Card>
+    {/if}
+
+    <Modal
+      open={showArchive}
+      title="Archive budget?"
+      description={detail
+        ? `Archive "${detail.name}"? It will be removed from your active budgets and moved to the archive folder.`
+        : undefined}
+      onClose={closeArchive}
+      initialFocus="#archive-cancel"
+    >
+      {#if archiveError}
+        <ErrorBanner message={archiveError} title="Could not archive budget" />
+      {/if}
+      <div class="grid grid-cols-2 gap-sm">
+        <Button id="archive-cancel" variant="secondary" onclick={closeArchive} disabled={archiving}>
+          Cancel
+        </Button>
+        <Button variant="danger" onclick={confirmArchive} disabled={archiving}>
+          {archiving ? 'Archiving…' : 'Archive'}
+        </Button>
+      </div>
+    </Modal>
   {/if}
 </section>
