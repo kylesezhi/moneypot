@@ -413,7 +413,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     `grep -R "fonts.googleapis\|fonts.gstatic\|Material Symbols" web/dist web/src` is empty,
     and the built CSS references the local font files.
 
-- [ ] **T4.7 — Add inline SVG icon components**
+- [x] **T4.7 — Add inline SVG icon components**
   - Add, close, tune, arrow_back, info, archive/delete. No icon font and no CDN.
   - Verify: `grep -R "material-symbols\|material-icons" web/src web/dist` is empty; icons
     render at the expected sizes.
