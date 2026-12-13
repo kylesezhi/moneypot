@@ -42,13 +42,7 @@ export interface BudgetDetail extends BudgetSummary {
 
 /** Stable error codes returned by the API. */
 export type ApiErrorCode =
-  | 'invalid'
-  | 'not_found'
-  | 'conflict'
-  | 'stale'
-  | 'read_only'
-  | 'too_large'
-  | 'internal';
+  'invalid' | 'not_found' | 'conflict' | 'stale' | 'read_only' | 'too_large' | 'internal';
 
 /** The inner error object of the API error envelope. */
 export interface ApiError {

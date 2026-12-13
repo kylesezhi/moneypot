@@ -390,7 +390,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
   - Verify: `npm --prefix web run test -- money` covers grouping, zero, negatives, USD/CLP,
     invalid/huge input, and no float drift (e.g. `0.1 + 0.2` style cases).
 
-- [ ] **T4.3 — Implement `lib/api.ts`**
+- [x] **T4.3 — Implement `lib/api.ts`**
   - Typed methods for every endpoint; `encodeURIComponent` names; send `If-Match` on
     mutations; parse the error envelope into a typed error with `code` and `status`;
     expose a stale hook/callback so screens can reload.
