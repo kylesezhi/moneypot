@@ -568,7 +568,7 @@ by the Go binary.
   - Manifest link, theme-color, apple touch icon, viewport-fit=cover, title/description.
   - Verify: built `index.html` contains the tags; no service worker is registered.
 
-- [ ] **T6.4 — Verify the no-CDN, no-service-worker constraint**
+- [x] **T6.4 — Verify the no-CDN, no-service-worker constraint**
   - Verify: `grep -R "https://\|http://" web/dist --include='*.html' --include='*.css' --include='*.js'`
     shows no third-party asset/CDN URLs (localhost/API references excepted), and
     `grep -R "serviceWorker\|navigator.serviceWorker" web/src web/dist` is empty.
