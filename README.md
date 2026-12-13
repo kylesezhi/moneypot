@@ -77,3 +77,130 @@ mise run setup && mise run test && mise run build
 `mise run test` covers the Go unit/store/API tests, TypeScript and Svelte
 diagnostics, and the Vitest suite. `mise run build` proves the production SPA
 and binary still compile together.
+
+## Data directory
+
+Budgets live in `DATA_DIR`:
+
+| Context | Default |
+|---|---|
+| Binary | `./data` |
+| `mise run serve` | `./data` |
+| Container | `/data` (bind-mounted from `./data` by Compose) |
+
+The directory is created at startup if it does not exist. It contains one
+`<name>.txt` file per active budget plus an `archive/` directory once a budget
+has been archived. Files are re-read on every request, so hand edits are visible
+on the next page load; there is no file watcher or cache. Individual budget
+files are capped at 1 MiB.
+
+### File format
+
+```text
+max: 1250.00
+currency: USD
+
+2026-12-09  -145.00  Linen rentals
+2026-12-10  -210.00  Bakery cake
+2026-12-11  -390.00  Wine case
+2026-12-12  -250.00  Live jazz trio
+2026-12-12  -340.00  Florist deposit
+```
+
+- Files are UTF-8. LF is written; CRLF is accepted on read, and a leading UTF-8
+  BOM is stripped.
+- Blank lines and lines starting with `#` are ignored. Comments are **not**
+  preserved when the app rewrites a file.
+- Header lines are `key: value` with lowercase keys. `max` (a decimal greater
+  than zero) and `currency` (`USD` or `CLP`) are required. Duplicate or unknown
+  header keys are warnings.
+- Entry lines are `<YYYY-MM-DD>  <amount>  <note>`, separated by whitespace. The
+  date must be a real calendar date. The amount has an optional sign, must be
+  non-zero, and may use at most the currency's precision (USD 2 decimals, CLP
+  0). Positive amounts are refunds/credits; negative amounts are spending. The
+  note is optional, trimmed, and limited to 500 characters.
+- On every successful save the server rewrites the file canonically: `max`,
+  `currency`, a blank line, then entries sorted by date ascending (equal dates
+  keep their relative order), with two spaces between fields and LF line
+  endings.
+
+To hand-create a budget, write a valid file and reload the app:
+
+```sh
+cat > data/Groceries.txt <<'TXT'
+max: 1250.00
+currency: USD
+
+2026-12-09  -145.00  Linen rentals
+2026-12-12  -340.00  Florist deposit
+TXT
+```
+
+### Malformed files and warnings
+
+Malformed entry lines are skipped and reported as warnings with line numbers;
+unknown, duplicate, missing, or invalid headers are also reported. A budget with
+any warning is **read-only**: the UI shows what needs attention and disables
+adding, editing, and deleting entries, but renaming and archiving remain
+available. Fix the file by hand and reload the page to restore editing. Writes
+are blocked while warnings exist so malformed data is never silently dropped.
+
+### Archive
+
+Archiving a budget moves its file to `data/archive/<name>.txt` instead of
+deleting it. Archived budgets disappear from the app. If the destination name
+already exists, the server appends `-2`, `-3`, and so on. To restore one, move
+it back into `data/` (for example
+`mv data/archive/Groceries.txt data/`) and reload the app.
+
+## Backup and restore
+
+Budget files are the entire database, so a directory copy is a complete backup.
+Stop writes first for a consistent snapshot:
+
+```sh
+# local binary: stop the server, or just copy while it is idle
+cp -a data "data-backup-$(date +%F)"
+
+# Compose
+docker compose stop
+cp -a data "data-backup-$(date +%F)"
+docker compose start
+```
+
+Writes use a temp file, fsync, and atomic rename, so a copy taken while the app
+is running is usually safe, but stopping the server removes any doubt. The
+backup includes active budgets, `archive/`, and any hand-edited files.
+
+To restore, replace the whole directory while the server is stopped:
+
+```sh
+docker compose down
+mv data data.broken
+cp -a data-backup-2026-12-12 data
+docker compose up -d
+```
+
+## Exposure and security
+
+Moneypot has **no authentication**: anyone who can reach the port can read and
+modify every budget. It also serves plain HTTP; it does not terminate TLS.
+
+- The binary defaults to `LISTEN_ADDR=0.0.0.0:8002`, which is reachable from the
+  LAN. The `mise` development tasks set `LISTEN_ADDR=127.0.0.1:8002`; the
+  container image sets `0.0.0.0:8002` so Docker can publish the port.
+- On startup the server logs a warning when it binds a non-loopback address.
+- For local-only use, set `LISTEN_ADDR=127.0.0.1:8002`.
+- For remote use, put Moneypot behind a VPN or an authenticating HTTPS reverse
+  proxy. Do not expose it directly to the internet.
+- Keep the data directory readable only by the user running the server. The
+  container runs as UID/GID `1000:1000`, so its bind mount must be owned by that
+  user (`mkdir -p data && chown 1000:1000 data`).
+
+## PWA and offline behavior
+
+The app ships a web app manifest (name, standalone display, theme color,
+192/512 and maskable icons) and can be installed to a phone or desktop home
+screen. It deliberately has **no service worker and no offline cache**:
+Moneypot is online-only and needs the server for every read and write. Deep
+links such as `/b/Groceries` are served by the Go binary's SPA fallback.

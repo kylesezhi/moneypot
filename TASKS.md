@@ -621,7 +621,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
     two-terminal dev loop; CI/local parity command.
   - Verify: follow the README on a clean clone state; commands match `mise tasks`.
 
-- [ ] **T7.7 — Document format, storage, backup, and exposure**
+- [x] **T7.7 — Document format, storage, backup, and exposure**
   - File format grammar/canonical rewrite, malformed-file behavior, `DATA_DIR`, backup via
     `cp -r data`, archive semantics, no-auth warning for non-loopback binds, and PWA
     online-only behavior.
