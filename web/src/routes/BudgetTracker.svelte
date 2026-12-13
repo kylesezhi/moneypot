@@ -382,7 +382,7 @@
                 type="button"
                 onclick={() => openEdit(entry)}
                 disabled={readOnly}
-                class="flex min-w-0 flex-1 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+                class="flex min-h-11 min-w-0 flex-1 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
                 aria-label={`Edit ${entry.note || 'expense'}`}
               >
                 <span class="flex min-w-0 flex-col gap-xs">

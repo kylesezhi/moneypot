@@ -31,7 +31,9 @@
 </script>
 
 {#if open}
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-xl">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center px-xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))]"
+  >
     <button
       type="button"
       tabindex="-1"
