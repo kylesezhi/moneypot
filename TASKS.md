@@ -428,7 +428,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     toggle. Port copy/tokens from the reference.
   - Verify: a temporary demo route or gallery renders every state; `check`/`build` pass.
 
-- [ ] **T4.10 — Build the meter and banner components**
+- [x] **T4.10 — Build the meter and banner components**
   - Progress meter with over-budget state/colors, warning banner, error banner, and
     over-budget alert with “Exceeding by …”.
   - Verify: manual states at 0%, 50%, 100%, 120%, and with a warnings array.

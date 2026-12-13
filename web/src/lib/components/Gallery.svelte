@@ -4,8 +4,12 @@
   import Button from './Button.svelte';
   import Card from './Card.svelte';
   import CurrencyToggle from './CurrencyToggle.svelte';
+  import ErrorBanner from './ErrorBanner.svelte';
   import Field from './Field.svelte';
   import Icon from './Icon.svelte';
+  import OverBudgetAlert from './OverBudgetAlert.svelte';
+  import ProgressMeter from './ProgressMeter.svelte';
+  import WarningBanner from './WarningBanner.svelte';
 
   let name = $state('Dinner Party');
   let limit = $state('1250.00');
@@ -110,4 +114,32 @@
       Selected: {currency} · exponent {currency === 'CLP' ? 0 : 2}
     </p>
   </Card>
+
+  <Card>
+    <h3 class="font-headline text-title-md text-on-surface">Progress meter</h3>
+    <div class="mt-md flex flex-col gap-md">
+      {#each [{ percent: 0, over: false }, { percent: 50, over: false }, { percent: 100, over: false }, { percent: 120, over: true }] as state (state.percent)}
+        <div class="flex flex-col gap-xs">
+          <p class="font-mono text-mono-sm text-on-surface-variant">
+            {state.percent}%{state.over ? ' · over budget' : ''}
+          </p>
+          <ProgressMeter percentUsed={state.percent} overBudget={state.over} />
+        </div>
+      {/each}
+    </div>
+  </Card>
+
+  <WarningBanner
+    warnings={[
+      { line: 7, message: 'invalid date' },
+      { line: 9, message: 'unknown header key "ideal"' },
+    ]}
+  />
+
+  <ErrorBanner
+    message="Could not reach the server."
+    onRetry={() => toasts.success('Trying again…')}
+  />
+
+  <OverBudgetAlert amount={8500} currency="USD" />
 </section>
