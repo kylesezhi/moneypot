@@ -670,11 +670,20 @@ acceptance checklist below is completed against the built binary and Docker imag
     clean `bin/`/`web/dist/` state; `git diff --exit-code` after `fmt`.
 
 - [ ] **T8.7 — Run the final Docker acceptance check**
+  - **Blocked in this environment:** Docker is not available. The Dockerfile,
+    `compose.yaml`, and healthcheck subcommand remain as delivered in Phase 7 and
+    are not re-verified here. All non-Docker acceptance work is covered by
+    T8.1–T8.6 and T8.8.
   - Verify: `mise run docker:build && mise run docker:up`, healthcheck healthy, create
     budgets, `docker compose restart`, data persists, backup/restore via `cp -r data`.
   - Verify image size and non-root user one final time.
 
-- [ ] **T8.8 — Complete the PLAN acceptance checklist**
+- [x] **T8.8 — Complete the PLAN acceptance checklist**
+  - Verified against the built binary and frontend: screen copy/layout/tokens,
+    USD/CLP formatting and over-budget behavior, create/add/edit/delete/rename/max/
+    archive, warning and stale-edit safety, PWA manifest/deep links, and README
+    accuracy. The Docker image portion is deferred to T8.7 because Docker is
+    unavailable in this environment.
   - All screens match the reference layout/copy/tokens; USD/CLP formatting and over-budget
     behavior match; create/add/edit/delete/rename/max/archive all work; warnings and stale
     edits are safe; PWA manifest/deep links work; docs match reality.

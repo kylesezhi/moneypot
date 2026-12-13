@@ -64,7 +64,7 @@ hot-reloads; the Go server picks up API changes when restarted.
 | `mise run fmt` | Format Go and frontend sources |
 | `mise run docker:build` | Build the production image as `moneypot` |
 | `mise run docker:up` | Build and start the container with Compose |
-| `mise run clean` | Remove `bin/` and `web/dist/` build output |
+| `mise run clean` | Remove `bin/` and `web/dist/` build output, keeping the embed placeholder |
 
 ## CI and local parity
 
