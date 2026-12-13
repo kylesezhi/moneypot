@@ -116,7 +116,7 @@ describe('App', () => {
   it('renders the edit screen on a direct load', async () => {
     const component = await renderAt('/b/Dinner%20Party/edit');
 
-    expect(text()).toContain('Dinner Party');
+    expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Dinner Party');
     expect(text()).toContain('Editing budget');
 
     unmount(component);

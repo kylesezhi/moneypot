@@ -8,11 +8,11 @@
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
   import Field from '../lib/components/Field.svelte';
   import Icon from '../lib/components/Icon.svelte';
-  import { errorMessage } from '../lib/errors';
-  import { currencyExponent, parseMinor } from '../lib/money';
+  import { errorMessage, isNotFound } from '../lib/errors';
+  import { currencyExponent, minorToDecimal, parseMinor } from '../lib/money';
   import { budgetHref } from '../lib/router';
   import { toasts } from '../lib/toasts.svelte';
-  import type { Currency } from '../lib/types';
+  import type { BudgetDetail, Currency } from '../lib/types';
   import {
     isDuplicateBudgetName,
     normalizeBudgetName,
@@ -37,19 +37,28 @@
   let saving = $state(false);
   let existingNames = $state<string[]>([]);
 
+  let detail = $state<BudgetDetail | null>(null);
+  let loading = $state(false);
+  let loadError = $state<string | null>(null);
+  let notFound = $state(false);
+  let requestId = 0;
+
   const isCreate = $derived(mode === 'create');
+  const readOnly = $derived(detail?.readOnly ?? false);
   const limitPrefix = $derived(currency === 'CLP' ? 'CLP $' : '$');
   const limitPlaceholder = $derived(currency === 'CLP' ? '600000' : '1250.00');
   const limitHint = $derived(currency === 'CLP' ? 'Whole units only' : 'Up to 2 decimal places');
+  const formTitle = $derived(isCreate ? 'Create a budget' : 'Edit budget');
+  const submitLabel = $derived(
+    isCreate ? (saving ? 'Creating…' : 'Save budget') : saving ? 'Saving…' : 'Save changes',
+  );
+  const readOnlyLimitCopy =
+    'The limit is read-only while the file has warnings. You can still rename or archive this budget.';
 
-  const cancelHref = $derived(mode === 'create' || !name ? '/' : `/b/${encodeURIComponent(name)}`);
-  const secondaryLink =
-    'inline-flex min-h-11 items-center justify-center gap-xs rounded-full bg-secondary-container px-lg py-sm font-label text-label-lg text-on-secondary-container transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+  const primaryLink =
+    'inline-flex min-h-11 items-center justify-center gap-xs rounded-full bg-primary px-xl py-md font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]';
 
   onMount(() => {
-    if (mode !== 'create') {
-      return;
-    }
     void api
       .listBudgets()
       .then((budgets) => {
@@ -60,8 +69,47 @@
       });
   });
 
+  async function loadDetail(targetName: string): Promise<void> {
+    const id = ++requestId;
+    loading = true;
+    loadError = null;
+    notFound = false;
+    try {
+      const next = await api.getBudget(targetName);
+      if (id !== requestId) {
+        return;
+      }
+      detail = next;
+      budgetName = next.name;
+      currency = next.currency;
+      limit = minorToDecimal(next.max, next.currency);
+    } catch (failure) {
+      if (id !== requestId) {
+        return;
+      }
+      detail = null;
+      if (isNotFound(failure)) {
+        notFound = true;
+      } else {
+        loadError = errorMessage(failure);
+      }
+    } finally {
+      if (id === requestId) {
+        loading = false;
+      }
+    }
+  }
+
+  $effect(() => {
+    if (mode !== 'edit' || !name) {
+      return;
+    }
+    const target = name;
+    void loadDetail(target);
+  });
+
   function selectCurrency(next: Currency): void {
-    if (currency === next) {
+    if (isCreate === false || currency === next) {
       return;
     }
     currency = next;
@@ -70,24 +118,30 @@
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (!isCreate || saving) {
+    if (saving) {
       return;
     }
     formError = null;
 
+    const current = isCreate ? null : detail;
+    if (!isCreate && !current) {
+      return;
+    }
+
     nameError = validateBudgetName(budgetName) ?? undefined;
-    if (!nameError && isDuplicateBudgetName(budgetName, existingNames)) {
+    if (!nameError && isDuplicateBudgetName(budgetName, existingNames, current?.name)) {
       nameError = 'A budget with this name already exists.';
     }
-    limitError = validateLimit(limit, currency) ?? undefined;
 
+    const effectiveCurrency = current?.currency ?? currency;
+    limitError = validateLimit(limit, effectiveCurrency) ?? undefined;
     if (nameError || limitError) {
       return;
     }
 
     let max: number;
     try {
-      max = parseMinor(limit.trim(), currencyExponent(currency));
+      max = parseMinor(limit.trim(), currencyExponent(effectiveCurrency));
     } catch (failure) {
       limitError = failure instanceof Error ? failure.message : 'Enter a valid limit.';
       return;
@@ -95,13 +149,37 @@
 
     saving = true;
     try {
-      const created = await api.createBudget({
-        name: normalizeBudgetName(budgetName),
-        max,
-        currency,
-      });
-      toasts.success('Budget created');
-      onNavigate(budgetHref(created.name));
+      if (isCreate) {
+        const created = await api.createBudget({
+          name: normalizeBudgetName(budgetName),
+          max,
+          currency,
+        });
+        toasts.success('Budget created');
+        onNavigate(budgetHref(created.name));
+        return;
+      }
+
+      if (!current) {
+        return;
+      }
+      const canonicalName = normalizeBudgetName(budgetName);
+      const patch: { newName?: string; max?: number } = {};
+      if (canonicalName !== current.name) {
+        patch.newName = canonicalName;
+      }
+      if (!current.readOnly && max !== current.max) {
+        patch.max = max;
+      }
+
+      if (patch.newName === undefined && patch.max === undefined) {
+        onNavigate(budgetHref(current.name));
+        return;
+      }
+
+      const updated = await api.updateBudget(current.name, patch, current.etag);
+      toasts.success('Budget updated');
+      onNavigate(budgetHref(updated.name));
     } catch (failure) {
       if (failure instanceof ApiError && (failure.status === 409 || failure.code === 'conflict')) {
         nameError = 'A budget with this name already exists.';
@@ -115,11 +193,39 @@
 </script>
 
 <section class="flex flex-col gap-xl" aria-label="Budget setup">
-  {#if isCreate}
+  {#if !isCreate && loading && !detail && !notFound && !loadError}
+    <Card tone="filled" padding="lg" class="flex items-center justify-center py-2xl">
+      <p role="status" class="font-body text-body-sm text-on-surface-variant">Loading budget…</p>
+    </Card>
+  {:else if !isCreate && notFound}
+    <Card class="flex flex-col items-center gap-md py-3xl text-center">
+      <h2 class="font-headline text-headline-lg-mobile text-on-surface">Budget not found</h2>
+      <p class="max-w-xs font-body text-body-sm text-on-surface-variant text-pretty">
+        No budget named <code class="break-all font-mono text-mono-sm">{name}</code> exists in the data
+        directory.
+      </p>
+      <AppLink href="/" {onNavigate} class={primaryLink}>Back to budgets</AppLink>
+    </Card>
+  {:else if !isCreate && loadError}
+    <ErrorBanner message={loadError} onRetry={() => void loadDetail(name ?? '')} />
+  {:else}
     <Card class="flex flex-col gap-xl">
+      <header class="flex flex-col gap-xs">
+        <div class="flex items-center gap-sm text-primary">
+          <Icon name={isCreate ? 'add' : 'tune'} size="sm" />
+          <p class="font-mono text-mono-sm tabular-nums">
+            {isCreate ? 'New budget' : 'Editing budget'}
+          </p>
+        </div>
+        <h2 class="break-words font-headline text-title-md text-on-surface">{formTitle}</h2>
+      </header>
+
       <form class="flex flex-col gap-xl" onsubmit={submit}>
         {#if formError}
-          <ErrorBanner message={formError} title="Could not create budget" />
+          <ErrorBanner
+            message={formError}
+            title={isCreate ? 'Could not create budget' : 'Could not save budget'}
+          />
         {/if}
 
         <Field
@@ -136,7 +242,16 @@
 
         <div class="flex flex-col gap-xs">
           <span class="font-label text-label-sm text-on-surface-variant">Budget currency</span>
-          <CurrencyToggle value={currency} onSelect={selectCurrency} disabled={saving} />
+          <CurrencyToggle
+            value={currency}
+            onSelect={selectCurrency}
+            disabled={!isCreate || saving}
+          />
+          {#if !isCreate}
+            <p class="font-body text-body-sm text-on-surface-variant">
+              Currency is fixed after creation.
+            </p>
+          {/if}
         </div>
 
         <Field
@@ -146,13 +261,19 @@
           bind:value={limit}
           placeholder={limitPlaceholder}
           required
-          disabled={saving}
+          disabled={saving || (!isCreate && readOnly)}
           error={limitError}
           hint={limitHint}
           prefix={limitPrefix}
           mono
           inputmode="decimal"
         />
+
+        {#if !isCreate && readOnly}
+          <p class="font-body text-body-sm text-on-surface-variant">
+            {readOnlyLimitCopy}
+          </p>
+        {/if}
 
         <div class="flex items-start gap-md rounded-md bg-surface-container-low p-lg">
           <Icon name="info" class="mt-xs shrink-0 text-primary" />
@@ -166,23 +287,9 @@
         </div>
 
         <Button type="submit" class="w-full" disabled={saving}>
-          {saving ? 'Saving…' : 'Save budget'}
+          {submitLabel}
         </Button>
       </form>
-    </Card>
-  {:else}
-    <Card class="flex flex-col gap-md">
-      <div class="flex items-center gap-sm text-primary">
-        <Icon name="tune" size="sm" />
-        <p class="font-mono text-mono-sm tabular-nums">Editing budget</p>
-      </div>
-      <h2 class="break-words font-headline text-title-md text-on-surface">{name}</h2>
-      <p class="font-body text-body-sm text-on-surface-variant text-pretty">
-        The edit form will render here.
-      </p>
-      <div>
-        <AppLink href={cancelHref} {onNavigate} class={secondaryLink}>Cancel</AppLink>
-      </div>
     </Card>
   {/if}
 </section>

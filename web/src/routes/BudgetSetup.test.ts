@@ -31,6 +31,13 @@ const detail: BudgetDetail = {
   entries: [],
 };
 
+const editDetail: BudgetDetail = {
+  ...summary,
+  name: 'Dinner Party',
+  max: 125000,
+  entries: [],
+};
+
 async function settle(): Promise<void> {
   await tick();
   await tick();
@@ -41,6 +48,13 @@ function mountCreate(onNavigate: (path: string) => void = () => {}) {
   return mount(BudgetSetup, {
     target: document.body,
     props: { mode: 'create', onNavigate },
+  });
+}
+
+function mountEdit(name: string, onNavigate: (path: string) => void = () => {}) {
+  return mount(BudgetSetup, {
+    target: document.body,
+    props: { mode: 'edit', name, onNavigate },
   });
 }
 
@@ -241,6 +255,146 @@ describe('BudgetSetup create', () => {
     expect(document.body.textContent).toContain('Could not create budget');
     expect(document.body.textContent).toContain('disk full');
     expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Groceries');
+    unmount(component);
+  });
+});
+
+describe('BudgetSetup edit', () => {
+  function prepare(detailOverride: Partial<BudgetDetail> = {}, names: string[] = []) {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue(
+      names.map((budgetName) => ({ ...summary, name: budgetName })),
+    );
+    vi.spyOn(api, 'getBudget').mockResolvedValue({ ...editDetail, ...detailOverride });
+  }
+
+  it('preloads the name, currency, and limit with a locked currency', async () => {
+    prepare();
+    const component = mountEdit('Dinner Party');
+    await settle();
+
+    expect(document.body.textContent).toContain('Edit budget');
+    expect(document.body.textContent).toContain('Currency is fixed after creation.');
+    expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Dinner Party');
+    expect((document.getElementById('setup-limit') as HTMLInputElement).value).toBe('1250.00');
+    const usd = Array.from(document.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('USD'),
+    ) as HTMLButtonElement;
+    expect(usd.getAttribute('aria-pressed')).toBe('true');
+    expect(usd.disabled).toBe(true);
+    unmount(component);
+  });
+
+  it('updates only the limit when the name is unchanged', async () => {
+    prepare();
+    const update = vi.spyOn(api, 'updateBudget').mockResolvedValue(editDetail);
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    setInput('setup-limit', '1500');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith('Dinner Party', { max: 150000 }, 'sha256:abc');
+    expect(onNavigate).toHaveBeenCalledWith('/b/Dinner%20Party');
+    unmount(component);
+  });
+
+  it('renames without sending a max change', async () => {
+    prepare();
+    const update = vi.spyOn(api, 'updateBudget').mockResolvedValue({ ...editDetail, name: 'Food' });
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    setInput('setup-name', 'Food');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith('Dinner Party', { newName: 'Food' }, 'sha256:abc');
+    expect(onNavigate).toHaveBeenCalledWith('/b/Food');
+    unmount(component);
+  });
+
+  it('combines a rename and a limit change', async () => {
+    prepare();
+    const update = vi
+      .spyOn(api, 'updateBudget')
+      .mockResolvedValue({ ...editDetail, name: 'Food', max: 150000, remaining: 41500 });
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    setInput('setup-name', 'Food');
+    setInput('setup-limit', '1500');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith(
+      'Dinner Party',
+      { newName: 'Food', max: 150000 },
+      'sha256:abc',
+    );
+    expect(onNavigate).toHaveBeenCalledWith('/b/Food');
+    unmount(component);
+  });
+
+  it('supports a case-only rename', async () => {
+    prepare();
+    const update = vi
+      .spyOn(api, 'updateBudget')
+      .mockResolvedValue({ ...editDetail, name: 'dinner party' });
+    const onNavigate = vi.fn();
+    const component = mountEdit('Dinner Party', onNavigate);
+    await settle();
+
+    setInput('setup-name', 'dinner party');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith('Dinner Party', { newName: 'dinner party' }, 'sha256:abc');
+    expect(onNavigate).toHaveBeenCalledWith('/b/dinner%20party');
+    unmount(component);
+  });
+
+  it('rejects a duplicate name before sending', async () => {
+    prepare({}, ['Groceries']);
+    const update = vi.spyOn(api, 'updateBudget');
+    const component = mountEdit('Dinner Party');
+    await settle();
+
+    setInput('setup-name', 'groceries');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('A budget with this name already exists.');
+    expect(update).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('allows rename but not a limit change for read-only budgets', async () => {
+    prepare({
+      readOnly: true,
+      warnings: [{ line: 1, message: 'missing max header' }],
+    });
+    const update = vi.spyOn(api, 'updateBudget').mockResolvedValue({ ...editDetail, name: 'Food' });
+    const component = mountEdit('Dinner Party');
+    await settle();
+
+    expect((document.getElementById('setup-limit') as HTMLInputElement).disabled).toBe(true);
+    expect(document.body.textContent).toContain('You can still rename or archive this budget.');
+
+    setInput('setup-name', 'Food');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(update).toHaveBeenCalledWith('Dinner Party', { newName: 'Food' }, 'sha256:abc');
     unmount(component);
   });
 });
