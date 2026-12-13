@@ -659,7 +659,7 @@ acceptance checklist below is completed against the built binary and Docker imag
     safe areas, and no horizontal scroll.
   - Verify: manual keyboard + 390px pass; no browser console errors/warnings.
 
-- [ ] **T8.5 — Audit data safety**
+- [x] **T8.5 — Audit data safety**
   - Confirm atomic temp+fsync+rename, 1 MB file cap, 64 KB body cap, writes blocked while
     warnings exist, comments dropped only on clean rewrite, and no floats in money paths.
   - Verify: code grep + the relevant store/API tests; kill the server during a write and
