@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
   import AppLink from '../lib/components/AppLink.svelte';
+  import BudgetCard from '../lib/components/BudgetCard.svelte';
   import Card from '../lib/components/Card.svelte';
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
   import Icon from '../lib/components/Icon.svelte';
@@ -62,14 +63,7 @@
     <ul class="flex flex-col gap-md">
       {#each budgets as budget (budget.name)}
         <li>
-          <Card class="flex items-center justify-between gap-md">
-            <p class="min-w-0 break-words font-headline text-title-md text-on-surface">
-              {budget.name}
-            </p>
-            <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              {budget.percentUsed}% used
-            </p>
-          </Card>
+          <BudgetCard {budget} {onNavigate} />
         </li>
       {/each}
     </ul>
