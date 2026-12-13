@@ -573,7 +573,7 @@ by the Go binary.
     shows no third-party asset/CDN URLs (localhost/API references excepted), and
     `grep -R "serviceWorker\|navigator.serviceWorker" web/src web/dist` is empty.
 
-- [ ] **T6.5 — Verify PWA delivery through the Go binary**
+- [x] **T6.5 — Verify PWA delivery through the Go binary**
   - Build, serve `web/dist` via the binary, and open `/manifest.webmanifest`, an icon, `/`,
     and `/b/<name>` directly.
   - Verify: all return 200 with correct cache headers; deep links return the SPA; install
