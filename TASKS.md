@@ -594,7 +594,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
   - Verify: `docker build --target` (or the full build) produces `web/dist` with the
     manifest/assets.
 
-- [ ] **T7.2 — Add the Go build and scratch runtime stages**
+- [x] **T7.2 — Add the Go build and scratch runtime stages**
   - `golang:1.23-alpine`: copy `web/dist`, `CGO_ENABLED=0 go build -trimpath
     -ldflags="-s -w"`. Final `scratch`: binary only, `USER 1000:1000`,
     `DATA_DIR=/data`, `LISTEN_ADDR=0.0.0.0:8002`, `EXPOSE 8002`, `VOLUME ["/data"]`.
