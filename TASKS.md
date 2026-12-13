@@ -377,7 +377,7 @@ read-only, rename, and archive tests.
 `npm --prefix web run check && npm --prefix web run test && npm --prefix web run build`
 passes; the app shell renders at `:5173` with no external asset requests.
 
-- [ ] **T4.1 — Add API TypeScript types**
+- [x] **T4.1 — Add API TypeScript types**
   - `web/src/lib/types.ts`: `Currency`, `BudgetSummary`, `BudgetDetail`, `Entry`,
     `Warning`, `ApiError` matching PLAN §5. Keep money as `number` (minor units) but never
     do fractional arithmetic.
