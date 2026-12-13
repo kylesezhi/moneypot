@@ -274,7 +274,7 @@ describe('BudgetTracker', () => {
 
     expect(add).toHaveBeenCalledWith(
       'Dinner Party',
-      { date: '2026-12-12', amount: -1234, note: 'Dinner menus' },
+      { date: todayIso(), amount: -1234, note: 'Dinner menus' },
       'sha256:abc',
     );
     expect(document.body.textContent).toContain('$152.66 left');

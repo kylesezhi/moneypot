@@ -48,9 +48,7 @@
   }: Props = $props();
 
   const messageId = $derived(error ? `${id}-error` : hint ? `${id}-hint` : undefined);
-  const inputPadding = $derived(
-    prefix ? (prefix.length > 1 ? 'pl-3xl pr-lg' : 'pl-2xl pr-lg') : 'px-lg',
-  );
+  const inputPadding = $derived(prefix ? 'pl-0 pr-sm' : 'px-lg');
   const typography = $derived(
     mono ? 'font-mono text-mono-lg tabular-nums' : 'font-body text-body-md',
   );
@@ -58,14 +56,19 @@
 
 <div class="flex w-full flex-col gap-xs {className}">
   <label for={id} class="font-label text-label-sm text-on-surface-variant">{label}</label>
-  <div class="relative flex items-center">
+  <div
+    class="flex w-full items-center rounded-md border bg-surface-container focus-within:border-primary focus-within:ring-1 focus-within:ring-primary {error
+      ? 'border-error'
+      : 'border-outline-variant'} {disabled ? 'opacity-60' : ''}"
+  >
     {#if prefix}
-      <span
+      <label
+        for={id}
         aria-hidden="true"
-        class="pointer-events-none absolute left-lg font-mono text-mono-lg text-on-surface-variant"
+        class="shrink-0 cursor-text pl-lg pr-xs font-mono text-mono-lg text-on-surface-variant"
       >
         {prefix}
-      </span>
+      </label>
     {/if}
     <input
       {id}
@@ -82,9 +85,7 @@
       {maxlength}
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={messageId}
-      class="w-full rounded-md border bg-surface-container py-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60 {inputPadding} {typography} {error
-        ? 'border-error'
-        : 'border-outline-variant'} {inputClass}"
+      class="w-full min-w-0 rounded-md border-0 bg-transparent py-md text-on-surface placeholder:text-on-surface-variant focus:border-transparent focus:ring-0 focus:outline-none {inputPadding} {typography} {inputClass}"
     />
   </div>
   {#if error}

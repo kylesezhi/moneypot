@@ -22,19 +22,21 @@ describe('Field', () => {
     expect(body).toContain('required');
   });
 
-  it('adds a prefix and its padding', () => {
+  it('puts the prefix in the flow so it cannot overlap the value', () => {
     const dollars = render(Field, {
       props: { id: 'limit', label: 'Limit', prefix: '$', mono: true },
     }).body;
-    expect(dollars).toContain('pl-2xl pr-lg');
-    expect(dollars).toContain('$</span>');
+    expect(dollars).toContain('pl-lg pr-xs');
+    expect(dollars).toContain('pl-0 pr-sm');
+    expect(dollars).toContain('$</label>');
     expect(dollars).toContain('font-mono');
 
     const pesos = render(Field, {
       props: { id: 'limit', label: 'Limit', prefix: 'CLP $', mono: true },
     }).body;
-    expect(pesos).toContain('pl-3xl pr-lg');
-    expect(pesos).toContain('CLP $</span>');
+    expect(pesos).toContain('pl-lg pr-xs');
+    expect(pesos).toContain('pl-0 pr-sm');
+    expect(pesos).toContain('CLP $</label>');
   });
 
   it('renders a hint linked with aria-describedby', () => {
@@ -73,6 +75,6 @@ describe('Field', () => {
     });
 
     expect(body).toContain('disabled');
-    expect(body).toContain('disabled:opacity-60');
+    expect(body).toContain('opacity-60');
   });
 });
