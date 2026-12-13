@@ -1,0 +1,15 @@
+services:
+  moneypot:
+    build: .
+    image: moneypot
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/moneypot", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

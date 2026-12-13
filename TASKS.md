@@ -605,7 +605,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
   - Ignore `.git`, `node_modules`, `web/dist`, `data`, and local build output.
   - Verify: build context size is small (`docker build` output shows no node_modules/data).
 
-- [ ] **T7.4 — Add `compose.yaml`**
+- [x] **T7.4 — Add `compose.yaml`**
   - `ports: "8002:8002"`, `volumes: ./data:/data`, `restart: unless-stopped`, and a
     healthcheck calling `moneypot healthcheck`.
   - Verify: `docker compose config` is valid.
