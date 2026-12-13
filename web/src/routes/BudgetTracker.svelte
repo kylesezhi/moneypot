@@ -1,13 +1,18 @@
 <script lang="ts">
   import { api } from '../lib/api';
   import AppLink from '../lib/components/AppLink.svelte';
+  import Button from '../lib/components/Button.svelte';
   import Card from '../lib/components/Card.svelte';
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
+  import Field from '../lib/components/Field.svelte';
+  import Icon from '../lib/components/Icon.svelte';
   import OverBudgetAlert from '../lib/components/OverBudgetAlert.svelte';
   import ProgressMeter from '../lib/components/ProgressMeter.svelte';
   import WarningBanner from '../lib/components/WarningBanner.svelte';
+  import { isValidIsoDate, todayIso } from '../lib/dates';
   import { errorMessage, isNotFound } from '../lib/errors';
-  import { formatMinor } from '../lib/money';
+  import { parseCost, formatMinor } from '../lib/money';
+  import { toasts } from '../lib/toasts.svelte';
   import type { BudgetDetail } from '../lib/types';
 
   interface Props {
@@ -22,6 +27,22 @@
   let error = $state<string | null>(null);
   let notFound = $state(false);
   let requestId = 0;
+
+  let description = $state('');
+  let date = $state(todayIso());
+  let cost = $state('');
+  let descriptionError = $state<string | undefined>();
+  let dateError = $state<string | undefined>();
+  let costError = $state<string | undefined>();
+  let formError = $state<string | null>(null);
+  let saving = $state(false);
+
+  const readOnly = $derived(detail?.readOnly ?? false);
+  const canSubmit = $derived(
+    !readOnly && !saving && description.trim().length > 0 && date !== '' && cost.trim() !== '',
+  );
+  const costPrefix = $derived(detail?.currency === 'CLP' ? 'CLP $' : '$');
+  const costPlaceholder = $derived(detail?.currency === 'CLP' ? '0' : '0.00');
 
   const primaryLink =
     'inline-flex min-h-11 items-center justify-center gap-xs rounded-full bg-primary px-xl py-md font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]';
@@ -57,6 +78,45 @@
     const currentName = name;
     void load(currentName);
   });
+
+  async function submitExpense(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (!detail || !canSubmit) {
+      return;
+    }
+
+    descriptionError = description.trim() ? undefined : 'Description is required.';
+    dateError = isValidIsoDate(date) ? undefined : 'Enter a valid date.';
+    costError = undefined;
+    formError = null;
+
+    let amount = 0;
+    try {
+      amount = -parseCost(cost, detail.currency);
+    } catch (failure) {
+      costError = failure instanceof Error ? failure.message : 'Enter a valid cost.';
+    }
+
+    if (descriptionError || dateError || costError) {
+      return;
+    }
+
+    saving = true;
+    try {
+      detail = await api.addEntry(
+        detail.name,
+        { date, amount, note: description.trim() },
+        detail.etag,
+      );
+      description = '';
+      cost = '';
+      toasts.success('Expense added');
+    } catch (failure) {
+      formError = errorMessage(failure);
+    } finally {
+      saving = false;
+    }
+  }
 </script>
 
 <section class="flex flex-col gap-xl" aria-label="Budget tracker">
@@ -113,11 +173,62 @@
       </Card>
     </section>
 
-    <Card tone="filled" padding="lg">
-      <p class="font-label text-label-lg text-on-surface">Record expense</p>
-      <p class="mt-xs font-body text-body-sm text-on-surface-variant">
-        The expense form and ledger arrive with the next screens.
-      </p>
-    </Card>
+    <section aria-label="Record an expense">
+      <Card class="flex flex-col gap-lg">
+        <header>
+          <h2 class="font-headline text-title-md text-on-surface">Record expense</h2>
+        </header>
+
+        <form class="flex flex-col gap-md" onsubmit={submitExpense}>
+          {#if formError}
+            <ErrorBanner message={formError} title="Could not add expense" />
+          {/if}
+
+          <Field
+            id="expense-description"
+            label="Description"
+            bind:value={description}
+            placeholder="Dinner menus"
+            required
+            disabled={readOnly || saving}
+            error={descriptionError}
+            maxlength={500}
+            autocomplete="off"
+          />
+
+          <div class="grid grid-cols-2 gap-md">
+            <Field
+              id="expense-date"
+              label="Date"
+              type="date"
+              bind:value={date}
+              required
+              disabled={readOnly || saving}
+              error={dateError}
+              inputClass="font-mono text-mono-sm tabular-nums"
+            />
+
+            <Field
+              id="expense-cost"
+              label="Cost"
+              type="text"
+              bind:value={cost}
+              placeholder={costPlaceholder}
+              required
+              disabled={readOnly || saving}
+              error={costError}
+              prefix={costPrefix}
+              mono
+              inputmode="decimal"
+            />
+          </div>
+
+          <Button type="submit" class="w-full" disabled={!canSubmit}>
+            <Icon name="add" size="sm" />
+            {saving ? 'Adding…' : 'Add expense'}
+          </Button>
+        </form>
+      </Card>
+    </section>
   {/if}
 </section>

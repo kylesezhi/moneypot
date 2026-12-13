@@ -4,6 +4,8 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, api } from '../lib/api';
+import { todayIso } from '../lib/dates';
+import { toasts } from '../lib/toasts.svelte';
 import type { BudgetDetail } from '../lib/types';
 import BudgetTracker from './BudgetTracker.svelte';
 
@@ -42,8 +44,21 @@ function mountScreen(name = 'Dinner Party') {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
+  toasts.clear();
   document.body.innerHTML = '';
 });
+
+function setInput(id: string, value: string): void {
+  const input = document.getElementById(id) as HTMLInputElement;
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function submitForm(): void {
+  const form = document.querySelector('form') as HTMLFormElement;
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+}
 
 describe('BudgetTracker', () => {
   it('shows a loading status while the detail request is pending', () => {
@@ -144,6 +159,144 @@ describe('BudgetTracker', () => {
 
     expect(document.body.textContent).toContain('$165.00 left');
     expect(get).toHaveBeenCalledTimes(2);
+    unmount(component);
+  });
+
+  it('defaults the expense date to today and disables submit until valid', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 12, 9, 30));
+    vi.spyOn(api, 'getBudget').mockResolvedValue(detail());
+    const component = mountScreen();
+    await settle();
+
+    const date = document.getElementById('expense-date') as HTMLInputElement;
+    expect(date.value).toBe('2026-12-12');
+
+    const submit = document.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+
+    setInput('expense-description', 'Dinner menus');
+    flushSync();
+    expect(submit.disabled).toBe(true);
+
+    setInput('expense-cost', '12.34');
+    flushSync();
+    expect(submit.disabled).toBe(false);
+
+    unmount(component);
+  });
+
+  it('adds a USD expense as negative minor units and updates the detail', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(detail());
+    const add = vi.spyOn(api, 'addEntry').mockResolvedValue(
+      detail({
+        spent: 109734,
+        remaining: 15266,
+        percentUsed: 88,
+        entryCount: 5,
+        entries: [{ index: 0, date: '2026-12-12', amount: -1234, note: 'Dinner menus' }],
+      }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    setInput('expense-description', 'Dinner menus');
+    setInput('expense-cost', '12.34');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(add).toHaveBeenCalledWith(
+      'Dinner Party',
+      { date: '2026-12-12', amount: -1234, note: 'Dinner menus' },
+      'sha256:abc',
+    );
+    expect(document.body.textContent).toContain('$152.66 left');
+    expect(document.body.textContent).toContain('88% used');
+    expect((document.getElementById('expense-description') as HTMLInputElement).value).toBe('');
+    unmount(component);
+  });
+
+  it('adds a CLP expense using zero-decimal input', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(
+      detail({
+        name: 'Patagonia Trip',
+        currency: 'CLP',
+        currencyExponent: 0,
+        max: 600000,
+        spent: 408000,
+        remaining: 192000,
+        percentUsed: 68,
+      }),
+    );
+    const add = vi.spyOn(api, 'addEntry').mockResolvedValue(
+      detail({
+        name: 'Patagonia Trip',
+        currency: 'CLP',
+        currencyExponent: 0,
+        max: 600000,
+        spent: 409500,
+        remaining: 190500,
+        percentUsed: 68,
+      }),
+    );
+    const component = mountScreen('Patagonia Trip');
+    await settle();
+
+    expect(document.body.textContent).toContain('CLP $');
+    const costInput = document.getElementById('expense-cost') as HTMLInputElement;
+    expect(costInput.getAttribute('inputmode')).toBe('decimal');
+
+    setInput('expense-description', 'Ferry tickets');
+    setInput('expense-cost', '1500');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(add).toHaveBeenCalledWith(
+      'Patagonia Trip',
+      { date: todayIso(), amount: -1500, note: 'Ferry tickets' },
+      'sha256:abc',
+    );
+    unmount(component);
+  });
+
+  it('shows an inline cost error for excess precision and sends nothing', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(detail());
+    const add = vi.spyOn(api, 'addEntry');
+    const component = mountScreen();
+    await settle();
+
+    setInput('expense-description', 'Coffee');
+    setInput('expense-cost', '1.234');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('at most 2 decimal places');
+    expect(add).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it('surfaces an API error without clearing the form', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(detail());
+    vi.spyOn(api, 'addEntry').mockRejectedValue(
+      new ApiError(400, { code: 'invalid', message: 'invalid entry' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    setInput('expense-description', 'Coffee');
+    setInput('expense-cost', '3');
+    flushSync();
+    submitForm();
+    await settle();
+
+    expect(document.body.textContent).toContain('Could not add expense');
+    expect(document.body.textContent).toContain('invalid entry');
+    expect((document.getElementById('expense-description') as HTMLInputElement).value).toBe(
+      'Coffee',
+    );
     unmount(component);
   });
 });
