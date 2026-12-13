@@ -433,7 +433,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     over-budget alert with “Exceeding by …”.
   - Verify: manual states at 0%, 50%, 100%, 120%, and with a warnings array.
 
-- [ ] **T4.11 — Build the modal component**
+- [x] **T4.11 — Build the modal component**
   - Focus trap, initial focus, Escape close, backdrop click, `aria-modal`, labelled title,
     and restore focus on close.
   - Verify: keyboard-only manual test (Tab cycles, Shift+Tab cycles, Escape returns focus).
