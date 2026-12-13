@@ -1,21 +1,43 @@
 <script lang="ts">
   import AppShell from './lib/components/AppShell.svelte';
-  import Gallery from './lib/components/Gallery.svelte';
   import ToastHost from './lib/components/ToastHost.svelte';
+  import TopBar from './lib/components/TopBar.svelte';
+  import { HistoryRouter, type Route } from './lib/router';
+  import AllBudgets from './routes/AllBudgets.svelte';
+  import BudgetSetup from './routes/BudgetSetup.svelte';
+  import BudgetTracker from './routes/BudgetTracker.svelte';
+  import NotFound from './routes/NotFound.svelte';
+
+  const history = new HistoryRouter();
+  let route = $state<Route>(history.current());
+
+  $effect(() => {
+    return history.subscribe((next) => {
+      route = next;
+    });
+  });
+
+  function navigate(path: string): void {
+    history.navigate(path);
+  }
 </script>
 
 <AppShell>
   {#snippet topbar()}
-    <div>
-      <h1 class="font-display text-headline-lg-mobile text-primary">Moneypot</h1>
-      <p class="mt-xs font-body text-body-sm text-on-surface-variant">
-        Budget tracking, backed by plain text.
-      </p>
-    </div>
+    <TopBar {route} onNavigate={navigate} />
   {/snippet}
 
-  <!-- Temporary component gallery; replaced when the app shell lands (T4.12). -->
-  <Gallery />
+  {#if route.kind === 'all-budgets'}
+    <AllBudgets onNavigate={navigate} />
+  {:else if route.kind === 'budget'}
+    <BudgetTracker name={route.name} />
+  {:else if route.kind === 'new-budget'}
+    <BudgetSetup mode="create" onNavigate={navigate} />
+  {:else if route.kind === 'edit-budget'}
+    <BudgetSetup mode="edit" name={route.name} onNavigate={navigate} />
+  {:else}
+    <NotFound path={route.path} onNavigate={navigate} />
+  {/if}
 </AppShell>
 
 <ToastHost />

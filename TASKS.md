@@ -438,7 +438,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     and restore focus on close.
   - Verify: keyboard-only manual test (Tab cycles, Shift+Tab cycles, Escape returns focus).
 
-- [ ] **T4.12 — Assemble the app shell and placeholder screens**
+- [x] **T4.12 — Assemble the app shell and placeholder screens**
   - Wire the router to placeholder All Budgets/Tracker/Setup/Not Found views with the top
     bar and toast host.
   - Verify: direct navigation to each route and refresh works under Vite; `check`/`build`
