@@ -453,95 +453,95 @@ passes; the app shell renders at `:5173` with no external asset requests.
 The manual happy path works against the Go server: create → add expense → edit expense →
 delete expense → edit max/rename → archive, with data visible in `DATA_DIR`.
 
-- [ ] **T5.1 — Implement All Budgets data loading**
+- [x] **T5.1 — Implement All Budgets data loading**
   - Fetch on mount, show loading/empty/error states, and refetch after returning from
     mutations.
   - Verify: with 0 budgets the empty state appears; with fixtures the cards render; stopping
     the server shows the error state.
 
-- [ ] **T5.2 — Implement the budget card**
+- [x] **T5.2 — Implement the budget card**
   - Name, `% used`, remaining (negative when over), “spent of max”, item count, over-budget
     banner, and “needs attention” badge for warnings. Use `money.ts` for all amounts.
   - Verify: fixture budgets for USD/CLP/under/over/credit/warning render exactly as the
     reference copy/tokens.
 
-- [ ] **T5.3 — Add the empty state and New budget CTA**
+- [x] **T5.3 — Add the empty state and New budget CTA**
   - “No budgets yet” + primary action linking to `/new`; header count “N active budgets”
     (singular/plural).
   - Verify: manual check with zero and one budget.
 
-- [ ] **T5.4 — Implement the Budget Tracker header and hero**
+- [x] **T5.4 — Implement the Budget Tracker header and hero**
   - Fetch detail; render name, “Edit limit”, remaining/negative amount, `% used`, “spent of
     max”, over-budget alert, and warnings/header-error banner.
   - Verify: fixtures for clean, over-budget, and warning/invalid-header budgets.
 
-- [ ] **T5.5 — Implement the Record expense form**
+- [x] **T5.5 — Implement the Record expense form**
   - Description required, date defaults to today, cost positive `> 0` with
     `inputmode="decimal"`; convert to negative minor units; POST with etag; reload detail;
     show field errors and API errors.
   - Verify: add a USD and a CLP expense; verify amounts/precision, today default, disabled
     submit while invalid, and the file contents after save.
 
-- [ ] **T5.6 — Implement the expenses list**
+- [x] **T5.6 — Implement the expenses list**
   - Newest first (date desc, newest-appended first on ties), note, `Dec 12, 2026` date,
     formatted amount, and `×` button. Keep each row's file-order `index` for mutations.
   - Verify: fixture with equal dates and mixed signs renders in the expected order and the
     network mutation for a row uses its original index.
 
-- [ ] **T5.7 — Implement the edit-expense modal**
+- [x] **T5.7 — Implement the edit-expense modal**
   - Row tap opens a prefilled note/date/amount modal; save sends a PATCH; cancel makes no
     request; preserve the original amount sign for hand-added credits.
   - Verify: edit note/date/amount individually and together; verify the file and list update;
     Escape/Cancel works.
 
-- [ ] **T5.8 — Implement delete confirmation**
+- [x] **T5.8 — Implement delete confirmation**
   - `×` opens a confirmation modal naming the expense; confirm DELETEs by index then reloads;
     cancel makes no request.
   - Verify: delete first/middle/last row; confirm the file loses only that line and totals
     update.
 
-- [ ] **T5.9 — Implement read-only tracker behavior**
+- [x] **T5.9 — Implement read-only tracker behavior**
   - When warnings/invalid header exist: show the warning banner with file-fix guidance and
     disable add/edit/delete controls. Allow navigation to edit (rename) and archive.
   - Verify: hand-malform a file (bad date + unknown key); reload shows the banner and
     disabled controls; fix the file and reload restores editing.
 
-- [ ] **T5.10 — Implement Budget Setup create form**
+- [x] **T5.10 — Implement Budget Setup create form**
   - Name, USD/CLP currency toggle, limit, “Soft limit tracking” info note, validation
     (unique name, limit > 0, name rules), and currency-exponent-aware limit input.
   - Verify: invalid name/limit/precision show inline errors; toggle changes the limit
     hint/display.
 
-- [ ] **T5.11 — Wire create submission**
+- [x] **T5.11 — Wire create submission**
   - POST create, then navigate to `/b/:name`; surface 409 duplicate and API errors without
     losing form state.
   - Verify: create a USD and a CLP budget; files appear in `DATA_DIR`; duplicate case-insensitive
     name is rejected.
 
-- [ ] **T5.12 — Implement Budget Setup edit mode**
+- [x] **T5.12 — Implement Budget Setup edit mode**
   - Preload on `/b/:name/edit`; show currency read-only; allow max edit and rename; send
     PATCH with the current etag; navigate to the possibly renamed tracker.
   - Verify: max-only, rename-only, and combined edits; case-only rename; duplicate name
     error; currency cannot change in the request.
 
-- [ ] **T5.13 — Implement the archive danger zone**
+- [x] **T5.13 — Implement the archive danger zone**
   - “Archive budget” with confirmation; DELETE archives; navigate home; 404/stale errors
     handled.
   - Verify: archive a budget; it disappears from home and appears under `data/archive/`;
     archiving the same name again gets `-2`.
 
-- [ ] **T5.14 — Add not-found and error states**
+- [x] **T5.14 — Add not-found and error states**
   - Not-found view for unknown routes/budgets; retry actions for load errors; no blank
     screens.
   - Verify: `/nope`, `/b/does-not-exist`, and server-stopped states.
 
-- [ ] **T5.15 — Mobile and accessibility polish**
+- [x] **T5.15 — Mobile and accessibility polish**
   - 44px targets, safe-area padding, labelled inputs, `aria-live` errors/toasts, focus
     rings, reduced-motion-friendly meter transitions, and no horizontal scrolling.
   - Verify: keyboard-only and 390px-width manual pass; run
     `npm --prefix web run check`.
 
-- [ ] **T5.16 — Run the end-to-end manual happy path**
+- [x] **T5.16 — Run the end-to-end manual happy path**
   - Verify: create → add USD expense → add CLP expense (separate budget) → edit → delete →
     edit max → rename → archive, checking `DATA_DIR` after each step. Run
     `mise run test`.
