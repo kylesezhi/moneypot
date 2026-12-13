@@ -31,10 +31,11 @@ function detail(overrides: Partial<BudgetDetail> = {}): BudgetDetail {
 
 function entryDetail(overrides: Partial<BudgetDetail> = {}): BudgetDetail {
   return detail({
-    entryCount: 2,
+    entryCount: 3,
     entries: [
       { index: 0, date: '2026-12-09', amount: -14500, note: 'Linen rentals' },
       { index: 1, date: '2026-12-12', amount: -34000, note: 'Florist deposit' },
+      { index: 2, date: '2026-12-11', amount: -39000, note: 'Wine case' },
     ],
     ...overrides,
   });
@@ -77,6 +78,18 @@ function openEditRow(note: string): void {
   const row = document.querySelector<HTMLButtonElement>(`[aria-label="Edit ${note}"]`);
   row?.click();
   flushSync();
+}
+
+function openDeleteRow(note: string): void {
+  const row = document.querySelector<HTMLButtonElement>(`[aria-label="Remove ${note}"]`);
+  row?.click();
+  flushSync();
+}
+
+function dialogButton(label: string): HTMLButtonElement | undefined {
+  return Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')).find(
+    (button) => button.textContent?.trim() === label,
+  );
 }
 
 describe('BudgetTracker', () => {
@@ -471,6 +484,84 @@ describe('BudgetTracker', () => {
 
     expect(document.getElementById('edit-note')).not.toBeNull();
     expect(document.body.textContent).toContain('Could not save expense');
+    expect(document.body.textContent).toContain('file changed');
+    unmount(component);
+  });
+
+  it('confirms deletion only after the dialog and cancel sends nothing', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    const remove = vi.spyOn(api, 'deleteEntry');
+    const component = mountScreen();
+    await settle();
+
+    openDeleteRow('Florist deposit');
+    expect(document.body.textContent).toContain('Delete expense?');
+    expect(document.body.textContent).toContain('Remove "Florist deposit" ($340.00)');
+
+    dialogButton('Cancel')?.click();
+    await settle();
+
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(remove).not.toHaveBeenCalled();
+    unmount(component);
+  });
+
+  it.each([
+    ['Linen rentals', 0],
+    ['Florist deposit', 1],
+    ['Wine case', 2],
+  ])('deletes %s by its file-order index', async (note, index) => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    const remove = vi.spyOn(api, 'deleteEntry').mockResolvedValue();
+    const component = mountScreen();
+    await settle();
+
+    openDeleteRow(note);
+    dialogButton('Delete')?.click();
+    await settle();
+
+    expect(remove).toHaveBeenCalledWith('Dinner Party', index, 'sha256:abc');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    unmount(component);
+  });
+
+  it('reloads the detail after deleting', async () => {
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockResolvedValueOnce(entryDetail())
+      .mockResolvedValueOnce(
+        entryDetail({
+          entries: [{ index: 0, date: '2026-12-09', amount: -14500, note: 'Linen rentals' }],
+        }),
+      );
+    vi.spyOn(api, 'deleteEntry').mockResolvedValue();
+    const component = mountScreen();
+    await settle();
+
+    openDeleteRow('Florist deposit');
+    dialogButton('Delete')?.click();
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(document.body.textContent).not.toContain('Florist deposit');
+    expect(document.body.textContent).toContain('Linen rentals');
+    unmount(component);
+  });
+
+  it('shows a delete error and keeps the dialog open', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail());
+    vi.spyOn(api, 'deleteEntry').mockRejectedValue(
+      new ApiError(409, { code: 'stale', message: 'file changed' }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    openDeleteRow('Florist deposit');
+    dialogButton('Delete')?.click();
+    await settle();
+
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.body.textContent).toContain('Could not delete expense');
     expect(document.body.textContent).toContain('file changed');
     unmount(component);
   });

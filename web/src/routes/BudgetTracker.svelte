@@ -48,6 +48,10 @@
   let editError = $state<string | null>(null);
   let savingEdit = $state(false);
 
+  let pendingDelete = $state<Entry | null>(null);
+  let deleting = $state(false);
+  let deleteError = $state<string | null>(null);
+
   const readOnly = $derived(detail?.readOnly ?? false);
   const sortedEntries = $derived(
     detail
@@ -192,6 +196,40 @@
       editError = errorMessage(failure);
     } finally {
       savingEdit = false;
+    }
+  }
+
+  function openDelete(entry: Entry): void {
+    if (!detail || readOnly) {
+      return;
+    }
+    pendingDelete = entry;
+    deleteError = null;
+  }
+
+  function closeDelete(): void {
+    pendingDelete = null;
+    deleteError = null;
+  }
+
+  async function confirmDelete(): Promise<void> {
+    const current = pendingDelete;
+    const budget = detail;
+    if (!current || !budget || deleting) {
+      return;
+    }
+
+    deleting = true;
+    deleteError = null;
+    try {
+      await api.deleteEntry(budget.name, current.index, budget.etag);
+      pendingDelete = null;
+      toasts.success('Expense deleted');
+      await load(budget.name);
+    } catch (failure) {
+      deleteError = errorMessage(failure);
+    } finally {
+      deleting = false;
     }
   }
 </script>
@@ -351,8 +389,10 @@
                 </span>
                 <button
                   type="button"
+                  onclick={() => openDelete(entry)}
+                  disabled={readOnly}
                   aria-label={`Remove ${entry.note || 'expense'}`}
-                  class="inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  class="inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Icon name="close" size="sm" />
                 </button>
@@ -418,6 +458,32 @@
           </Button>
         </div>
       </form>
+    </Modal>
+
+    <Modal
+      open={pendingDelete !== null}
+      title="Delete expense?"
+      description={pendingDelete
+        ? `Remove "${pendingDelete.note || 'this expense'}" (${formatMinor(
+            Math.abs(pendingDelete.amount),
+            detail.currency,
+          )}) from your expenses?`
+        : undefined}
+      onClose={closeDelete}
+      initialFocus="#delete-cancel"
+    >
+      {#if deleteError}
+        <ErrorBanner message={deleteError} title="Could not delete expense" />
+      {/if}
+
+      <div class="grid grid-cols-2 gap-sm">
+        <Button id="delete-cancel" variant="secondary" onclick={closeDelete} disabled={deleting}>
+          Cancel
+        </Button>
+        <Button variant="danger" onclick={confirmDelete} disabled={deleting}>
+          {deleting ? 'Deleting…' : 'Delete'}
+        </Button>
+      </div>
     </Modal>
   {/if}
 </section>
