@@ -654,7 +654,7 @@ acceptance checklist below is completed against the built binary and Docker imag
     where useful.
   - Verify: stop the server, use unknown routes/names, and use an empty data dir.
 
-- [ ] **T8.4 — Audit accessibility and mobile behavior**
+- [x] **T8.4 — Audit accessibility and mobile behavior**
   - Keyboard-only flows, screen-reader labels, focus trap/restore, contrast, 44px targets,
     safe areas, and no horizontal scroll.
   - Verify: manual keyboard + 390px pass; no browser console errors/warnings.
