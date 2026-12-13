@@ -665,7 +665,7 @@ acceptance checklist below is completed against the built binary and Docker imag
   - Verify: code grep + the relevant store/API tests; kill the server during a write and
     confirm no truncated budget file.
 
-- [ ] **T8.6 — Run the complete verification suite**
+- [x] **T8.6 — Run the complete verification suite**
   - Verify: `mise run fmt && mise run lint && mise run test && mise run build` from a
     clean `bin/`/`web/dist/` state; `git diff --exit-code` after `fmt`.
 
