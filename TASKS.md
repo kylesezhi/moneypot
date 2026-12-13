@@ -406,7 +406,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
   - Tiny sessionless store for errors/success; auto-dismiss with a manual close.
   - Verify: `npm --prefix web run check`; manual trigger from a temp button.
 
-- [ ] **T4.6 — Add self-hosted WOFF2 fonts**
+- [x] **T4.6 — Add self-hosted WOFF2 fonts**
   - Add Plus Jakarta Sans 600/700, Instrument Sans 400/500/600, and Spline Sans Mono
     500/600 subsets; define `@font-face` with local paths and `font-display: swap`.
   - Verify: `npm --prefix web run build`,
