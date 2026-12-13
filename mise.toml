@@ -52,5 +52,5 @@ description = "Build and start the container with compose"
 run = "docker compose up -d --build"
 
 [tasks.clean]
-description = "Remove build output"
-run = "rm -rf bin web/dist"
+description = "Remove build output, keeping the web/dist embed placeholder"
+run = "rm -rf bin web/dist && mkdir -p web/dist && touch web/dist/.gitkeep"
