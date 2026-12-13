@@ -402,7 +402,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
     back/forward and direct deep links.
   - Verify: unit tests for route matching/decoding and a manual back/forward check.
 
-- [ ] **T4.5 — Add the toast store and toast component**
+- [x] **T4.5 — Add the toast store and toast component**
   - Tiny sessionless store for errors/success; auto-dismiss with a manual close.
   - Verify: `npm --prefix web run check`; manual trigger from a temp button.
 
