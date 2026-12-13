@@ -5,6 +5,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from './App.svelte';
 import { api } from './lib/api';
+import type { BudgetSummary } from './lib/types';
+
+const summary: BudgetSummary = {
+  name: 'Groceries',
+  max: 125000,
+  currency: 'USD',
+  currencyExponent: 2,
+  spent: 108500,
+  remaining: 16500,
+  percentUsed: 87,
+  entryCount: 5,
+  overBudget: false,
+  updatedAt: '2026-12-12T18:04:11Z',
+  readOnly: false,
+  warnings: [],
+  etag: 'sha256:abc',
+};
 
 async function renderAt(path: string) {
   window.history.replaceState(null, '', path);
@@ -43,6 +60,16 @@ describe('App', () => {
     expect(text()).toContain('0 active budgets');
     expect(text()).toContain('No budgets yet');
     expect(document.querySelector('[aria-live="polite"]')).not.toBeNull();
+
+    unmount(component);
+  });
+
+  it('renders one active budget in the header', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([summary]);
+    const component = await renderAt('/');
+
+    expect(text()).toContain('1 active budget');
+    expect(text()).toContain('Groceries');
 
     unmount(component);
   });

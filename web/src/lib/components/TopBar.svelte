@@ -6,9 +6,12 @@
   interface Props {
     route: Route;
     onNavigate: (path: string) => void;
+    activeCount?: number;
   }
 
-  let { route, onNavigate }: Props = $props();
+  let { route, onNavigate, activeCount = 0 }: Props = $props();
+
+  const activeLabel = $derived(`${activeCount} active ${activeCount === 1 ? 'budget' : 'budgets'}`);
 
   const primaryLink =
     'inline-flex min-h-11 shrink-0 items-center justify-center gap-xs rounded-full bg-primary px-lg py-sm font-label text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]';
@@ -21,7 +24,7 @@
 {#if route.kind === 'all-budgets'}
   <div class="flex min-w-0 flex-col gap-xs">
     <h1 class="font-headline text-headline-lg-mobile text-on-surface">Budgets</h1>
-    <p class="font-body text-body-sm text-on-surface-variant tabular-nums">0 active budgets</p>
+    <p class="font-body text-body-sm text-on-surface-variant tabular-nums">{activeLabel}</p>
   </div>
   <AppLink href="/new" {onNavigate} class={primaryLink}>
     <Icon name="add" size="sm" />

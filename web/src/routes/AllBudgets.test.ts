@@ -29,10 +29,10 @@ async function settle(): Promise<void> {
   flushSync();
 }
 
-function mountScreen() {
+function mountScreen(options: { onCountChange?: (count: number) => void } = {}) {
   return mount(AllBudgets, {
     target: document.body,
-    props: { onNavigate: () => {} },
+    props: { onNavigate: () => {}, onCountChange: options.onCountChange },
   });
 }
 
@@ -63,11 +63,13 @@ describe('AllBudgets', () => {
 
   it('renders fetched budgets', async () => {
     vi.spyOn(api, 'listBudgets').mockResolvedValue([summary]);
-    const component = mountScreen();
+    const onCountChange = vi.fn();
+    const component = mountScreen({ onCountChange });
     await settle();
 
     expect(document.body.textContent).toContain('Groceries');
     expect(document.body.textContent).toContain('87% used');
+    expect(onCountChange).toHaveBeenLastCalledWith(1);
     unmount(component);
   });
 

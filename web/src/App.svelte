@@ -10,6 +10,7 @@
 
   const history = new HistoryRouter();
   let route = $state<Route>(history.current());
+  let activeCount = $state(0);
 
   $effect(() => {
     return history.subscribe((next) => {
@@ -24,11 +25,11 @@
 
 <AppShell>
   {#snippet topbar()}
-    <TopBar {route} onNavigate={navigate} />
+    <TopBar {route} onNavigate={navigate} {activeCount} />
   {/snippet}
 
   {#if route.kind === 'all-budgets'}
-    <AllBudgets onNavigate={navigate} />
+    <AllBudgets onNavigate={navigate} onCountChange={(count) => (activeCount = count)} />
   {:else if route.kind === 'budget'}
     <BudgetTracker name={route.name} />
   {:else if route.kind === 'new-budget'}

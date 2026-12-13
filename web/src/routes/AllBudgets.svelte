@@ -11,9 +11,10 @@
 
   interface Props {
     onNavigate: (path: string) => void;
+    onCountChange?: (count: number) => void;
   }
 
-  let { onNavigate }: Props = $props();
+  let { onNavigate, onCountChange }: Props = $props();
 
   let budgets = $state<BudgetSummary[] | null>(null);
   let loading = $state(true);
@@ -27,6 +28,7 @@
     error = null;
     try {
       budgets = await api.listBudgets();
+      onCountChange?.(budgets.length);
     } catch (failure) {
       error = errorMessage(failure);
     } finally {
