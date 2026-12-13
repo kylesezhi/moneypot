@@ -1,16 +1,21 @@
 <script lang="ts">
+  import AppShell from './lib/components/AppShell.svelte';
   import ToastHost from './lib/components/ToastHost.svelte';
   import { toasts } from './lib/toasts.svelte';
 </script>
 
-<main class="min-h-screen bg-surface px-xl py-2xl text-on-surface">
-  <h1 class="font-display text-headline-lg-mobile text-primary">Moneypot</h1>
-  <p class="mt-md font-body text-body-md text-on-surface-variant">
-    Budget tracking, backed by plain text.
-  </p>
+<AppShell>
+  {#snippet topbar()}
+    <div>
+      <h1 class="font-display text-headline-lg-mobile text-primary">Moneypot</h1>
+      <p class="mt-xs font-body text-body-sm text-on-surface-variant">
+        Budget tracking, backed by plain text.
+      </p>
+    </div>
+  {/snippet}
 
   <!-- Temporary toast trigger; replaced when the app shell lands (T4.12). -->
-  <div class="mt-xl flex gap-sm">
+  <div class="flex flex-wrap gap-sm">
     <button
       type="button"
       class="rounded-full bg-primary px-lg py-sm font-label text-label-lg text-on-primary"
@@ -26,6 +31,6 @@
       Show error toast
     </button>
   </div>
-</main>
+</AppShell>
 
 <ToastHost />

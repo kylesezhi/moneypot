@@ -418,7 +418,7 @@ passes; the app shell renders at `:5173` with no external asset requests.
   - Verify: `grep -R "material-symbols\|material-icons" web/src web/dist` is empty; icons
     render at the expected sizes.
 
-- [ ] **T4.8 — Add the global layout shell**
+- [x] **T4.8 — Add the global layout shell**
   - `max-w-md`, safe-area insets, background/surface, base typography, focus-visible rings,
     and a top bar slot. Keep the reference's mobile proportions.
   - Verify: manual check at 390×844 and desktop width; no horizontal scroll.
