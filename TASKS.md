@@ -601,7 +601,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
   - Verify: `mise run docker:build`; `docker image inspect moneypot` shows user 1000 and
     the final image has no shell.
 
-- [ ] **T7.3 — Add `.dockerignore`**
+- [x] **T7.3 — Add `.dockerignore`**
   - Ignore `.git`, `node_modules`, `web/dist`, `data`, and local build output.
   - Verify: build context size is small (`docker build` output shows no node_modules/data).
 

@@ -1,0 +1,27 @@
+# Version control and local metadata
+.git
+.gitignore
+
+# Dependencies are installed inside the frontend stage
+**/node_modules
+web/node_modules
+
+# Build output is produced inside the stages
+web/dist
+bin
+moneypot
+
+# Runtime user data must never enter the image
+data
+
+# Local environment, logs, and editor cruft
+.env
+.env.*
+*.log
+.DS_Store
+
+# Documentation and prototypes are not needed to build the image
+reference
+PLAN.md
+TASKS.md
+README.md
