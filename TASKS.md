@@ -588,7 +588,7 @@ by the Go binary.
 `mise run docker:build` and `mise run docker:up` work; the image is ~10–15 MB, runs
 non-root, persists to `./data`, and passes the subcommand healthcheck.
 
-- [ ] **T7.1 — Add the frontend Docker stage**
+- [x] **T7.1 — Add the frontend Docker stage**
   - `node:22-alpine`: copy `web/package.json` + lock, `npm ci`, copy sources, `npm run
     build`.
   - Verify: `docker build --target` (or the full build) produces `web/dist` with the
