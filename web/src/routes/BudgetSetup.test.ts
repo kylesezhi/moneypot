@@ -474,4 +474,36 @@ describe('BudgetSetup edit', () => {
     expect(onNavigate).toHaveBeenCalledWith('/');
     unmount(component);
   });
+
+  it('shows a budget-not-found state for a missing edit target', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    vi.spyOn(api, 'getBudget').mockRejectedValue(
+      new ApiError(404, { code: 'not_found', message: 'budget not found' }),
+    );
+    const component = mountEdit('Missing');
+    await settle();
+
+    expect(document.body.textContent).toContain('Budget not found');
+    expect(document.body.textContent).toContain('Missing');
+    expect(document.querySelector<HTMLAnchorElement>('a[href="/"]')).not.toBeNull();
+    unmount(component);
+  });
+
+  it('retries a failed detail load', async () => {
+    vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+    const get = vi
+      .spyOn(api, 'getBudget')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(editDetail);
+    const component = mountEdit('Dinner Party');
+    await settle();
+
+    expect(document.body.textContent).toContain('Could not reach the server');
+    clickButton('Try again');
+    await settle();
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect((document.getElementById('setup-name') as HTMLInputElement).value).toBe('Dinner Party');
+    unmount(component);
+  });
 });

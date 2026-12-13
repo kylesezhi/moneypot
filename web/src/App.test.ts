@@ -4,7 +4,7 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from './App.svelte';
-import { api } from './lib/api';
+import { ApiError, api } from './lib/api';
 import type { BudgetDetail, BudgetSummary } from './lib/types';
 
 const summary: BudgetSummary = {
@@ -127,6 +127,19 @@ describe('App', () => {
 
     expect(text()).toContain('Page not found');
     expect(text()).toContain('/nope');
+    expect(document.querySelector<HTMLAnchorElement>('a[href="/"]')).not.toBeNull();
+
+    unmount(component);
+  });
+
+  it('renders a budget-not-found state for missing budgets', async () => {
+    vi.spyOn(api, 'getBudget').mockRejectedValue(
+      new ApiError(404, { code: 'not_found', message: 'budget not found' }),
+    );
+    const component = await renderAt('/b/does-not-exist');
+
+    expect(text()).toContain('Budget not found');
+    expect(text()).toContain('does-not-exist');
     expect(document.querySelector<HTMLAnchorElement>('a[href="/"]')).not.toBeNull();
 
     unmount(component);
