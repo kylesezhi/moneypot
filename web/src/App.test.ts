@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from './App.svelte';
 import { api } from './lib/api';
-import type { BudgetSummary } from './lib/types';
+import type { BudgetDetail, BudgetSummary } from './lib/types';
 
 const summary: BudgetSummary = {
   name: 'Groceries',
@@ -21,6 +21,12 @@ const summary: BudgetSummary = {
   readOnly: false,
   warnings: [],
   etag: 'sha256:abc',
+};
+
+const detail: BudgetDetail = {
+  ...summary,
+  name: 'Dinner Party',
+  entries: [],
 };
 
 async function renderAt(path: string) {
@@ -43,6 +49,7 @@ function text(): string {
 
 beforeEach(() => {
   vi.spyOn(api, 'listBudgets').mockResolvedValue([]);
+  vi.spyOn(api, 'getBudget').mockResolvedValue(detail);
 });
 
 afterEach(() => {

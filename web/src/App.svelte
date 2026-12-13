@@ -31,7 +31,7 @@
   {#if route.kind === 'all-budgets'}
     <AllBudgets onNavigate={navigate} onCountChange={(count) => (activeCount = count)} />
   {:else if route.kind === 'budget'}
-    <BudgetTracker name={route.name} />
+    <BudgetTracker name={route.name} onNavigate={navigate} />
   {:else if route.kind === 'new-budget'}
     <BudgetSetup mode="create" onNavigate={navigate} />
   {:else if route.kind === 'edit-budget'}
