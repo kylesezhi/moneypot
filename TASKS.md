@@ -555,7 +555,7 @@ delete expense → edit max/rename → archive, with data visible in `DATA_DIR`.
 The built app is installable, references only local assets, and deep links work when served
 by the Go binary.
 
-- [ ] **T6.1 — Add the web app manifest**
+- [x] **T6.1 — Add the web app manifest**
   - `web/public/manifest.webmanifest`: name Moneypot, short name, `display: standalone`,
     `start_url: "/"`, theme/background colors, icons.
   - Verify: `npm --prefix web run build` copies it to `web/dist/`; JSON parses.
