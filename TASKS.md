@@ -560,7 +560,7 @@ by the Go binary.
     `start_url: "/"`, theme/background colors, icons.
   - Verify: `npm --prefix web run build` copies it to `web/dist/`; JSON parses.
 
-- [ ] **T6.2 — Add app icons**
+- [x] **T6.2 — Add app icons**
   - 192, 512, maskable, and apple-touch icons in `web/public/icons/`.
   - Verify: manifest icon URLs resolve; each file opens and has the expected dimensions.
 
