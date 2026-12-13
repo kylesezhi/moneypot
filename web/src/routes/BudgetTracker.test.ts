@@ -565,4 +565,56 @@ describe('BudgetTracker', () => {
     expect(document.body.textContent).toContain('file changed');
     unmount(component);
   });
+
+  it('disables content editing for read-only budgets and restores it when fixed', async () => {
+    const get = vi.spyOn(api, 'getBudget').mockResolvedValue(
+      entryDetail({
+        readOnly: true,
+        warnings: [{ line: 1, message: 'missing max header' }],
+      }),
+    );
+    const first = mountScreen();
+    await settle();
+
+    expect(document.body.textContent).toContain('This budget needs attention');
+    expect(document.body.textContent).toContain('Line 1: missing max header');
+    expect(document.body.textContent).toContain('Editing is disabled until the file is fixed.');
+    expect((document.getElementById('expense-description') as HTMLInputElement).disabled).toBe(
+      true,
+    );
+    expect((document.getElementById('expense-cost') as HTMLInputElement).disabled).toBe(true);
+    expect((document.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(
+      document.querySelector<HTMLButtonElement>('[aria-label="Edit Florist deposit"]')?.disabled,
+    ).toBe(true);
+    expect(
+      document.querySelector<HTMLButtonElement>('[aria-label="Remove Florist deposit"]')?.disabled,
+    ).toBe(true);
+    unmount(first);
+
+    get.mockResolvedValue(entryDetail());
+    const second = mountScreen();
+    await settle();
+
+    expect(document.body.textContent).not.toContain('This budget needs attention');
+    expect((document.getElementById('expense-description') as HTMLInputElement).disabled).toBe(
+      false,
+    );
+    expect(
+      document.querySelector<HTMLButtonElement>('[aria-label="Edit Florist deposit"]')?.disabled,
+    ).toBe(false);
+    unmount(second);
+  });
+
+  it('explains a read-only file even without per-line warnings', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(entryDetail({ readOnly: true }));
+    const component = mountScreen();
+    await settle();
+
+    expect(document.body.textContent).toContain('This budget is read-only');
+    expect(document.body.textContent).toContain('Fix it by hand, then reload.');
+    unmount(component);
+  });
 });

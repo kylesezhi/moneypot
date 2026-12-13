@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from '../lib/api';
   import AppLink from '../lib/components/AppLink.svelte';
+  import Banner from '../lib/components/Banner.svelte';
   import Button from '../lib/components/Button.svelte';
   import Card from '../lib/components/Card.svelte';
   import ErrorBanner from '../lib/components/ErrorBanner.svelte';
@@ -253,6 +254,12 @@
   {:else if detail}
     {#if detail.warnings.length > 0}
       <WarningBanner warnings={detail.warnings} />
+    {:else if detail.readOnly}
+      <Banner tone="warning" title="This budget is read-only">
+        <p>
+          This file cannot be parsed cleanly, so editing is blocked. Fix it by hand, then reload.
+        </p>
+      </Banner>
     {/if}
 
     <section aria-label="Budget progress">
@@ -290,8 +297,13 @@
 
     <section aria-label="Record an expense">
       <Card class="flex flex-col gap-lg">
-        <header>
+        <header class="flex flex-col gap-xs">
           <h2 class="font-headline text-title-md text-on-surface">Record expense</h2>
+          {#if readOnly}
+            <p class="font-body text-body-sm text-on-surface-variant">
+              Editing is disabled until the file is fixed.
+            </p>
+          {/if}
         </header>
 
         <form class="flex flex-col gap-md" onsubmit={submitExpense}>
