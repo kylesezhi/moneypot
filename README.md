@@ -25,13 +25,24 @@ Open <http://127.0.0.1:8002>. `mise run serve` reads and writes `./data`.
 For the container workflow:
 
 ```sh
-mkdir -p data
-chown 1000:1000 data
+# data is stored on the host at /home/kyle/moneypot/data
 mise run docker:up
 ```
 
-Open <http://localhost:8002>. The container runs as UID/GID `1000:1000`, so the
-bind-mounted `data/` directory must be writable by that user.
+`mise run docker:up` runs `mise run docker:data` first, which creates
+`/home/kyle/moneypot/data` and owns it for the container's UID/GID `1000:1000`.
+Open <http://localhost:8002>. If you prefer to drive Compose directly, create the
+directory yourself first:
+
+```sh
+mkdir -p /home/kyle/moneypot/data
+chown 1000:1000 /home/kyle/moneypot/data
+docker compose up -d --build
+```
+
+The container does not declare a Docker volume. Its `/data` directory is always
+the host path above, bind-mounted into the container, so backups are a normal
+directory copy.
 
 ## Development loop
 
@@ -62,8 +73,9 @@ hot-reloads; the Go server picks up API changes when restarted.
 | `mise run test` | Run Go tests, `svelte-check`, and Vitest |
 | `mise run lint` | Run `go vet` and the frontend linter |
 | `mise run fmt` | Format Go and frontend sources |
+| `mise run docker:data` | Create the host data directory `/home/kyle/moneypot/data` for Compose |
 | `mise run docker:build` | Build the production image as `moneypot` |
-| `mise run docker:up` | Build and start the container with Compose |
+| `mise run docker:up` | Create the data directory and start the container with Compose |
 | `mise run clean` | Remove `bin/` and `web/dist/` build output, keeping the embed placeholder |
 
 ## CI and local parity
@@ -86,13 +98,15 @@ Budgets live in `DATA_DIR`:
 |---|---|
 | Binary | `./data` |
 | `mise run serve` | `./data` |
-| Container | `/data` (bind-mounted from `./data` by Compose) |
+| Container host location | `/home/kyle/moneypot/data` |
+| Container mount point | `/data` |
 
-The directory is created at startup if it does not exist. It contains one
-`<name>.txt` file per active budget plus an `archive/` directory once a budget
-has been archived. Files are re-read on every request, so hand edits are visible
-on the next page load; there is no file watcher or cache. Individual budget
-files are capped at 1 MiB.
+The directory is created at startup if it does not exist. For the container,
+`mise run docker:data` (also run by `mise run docker:up`) creates and owns the
+host directory. It contains one `<name>.txt` file per active budget plus an
+`archive/` directory once a budget has been archived. Files are re-read on every
+request, so hand edits are visible on the next page load; there is no file
+watcher or cache. Individual budget files are capped at 1 MiB.
 
 ### File format
 
@@ -136,6 +150,9 @@ currency: USD
 TXT
 ```
 
+For the container, write the file at `/home/kyle/moneypot/data/Groceries.txt`
+instead; that directory is the bind-mounted `/data` inside the container.
+
 ### Malformed files and warnings
 
 Malformed entry lines are skipped and reported as warnings with line numbers;
@@ -159,7 +176,8 @@ Archiving a budget moves its file to `data/archive/<name>.txt` instead of
 deleting it. Archived budgets disappear from the app. If the destination name
 already exists, the server appends `-2`, `-3`, and so on. To restore one, move
 it back into `data/` (for example
-`mv data/archive/Groceries.txt data/`) and reload the app.
+`mv data/archive/Groceries.txt data/`) and reload the app. For the container,
+use `/home/kyle/moneypot/data/` in place of `data/`.
 
 ## Backup and restore
 
@@ -170,9 +188,9 @@ Stop writes first for a consistent snapshot:
 # local binary: stop the server, or just copy while it is idle
 cp -a data "data-backup-$(date +%F)"
 
-# Compose
+# Compose: data lives on the host, outside Docker's storage
 docker compose stop
-cp -a data "data-backup-$(date +%F)"
+cp -a /home/kyle/moneypot/data "/home/kyle/moneypot/data-backup-$(date +%F)"
 docker compose start
 ```
 
@@ -184,10 +202,13 @@ To restore, replace the whole directory while the server is stopped:
 
 ```sh
 docker compose down
-mv data data.broken
-cp -a data-backup-2026-12-12 data
+mv /home/kyle/moneypot/data /home/kyle/moneypot/data.broken
+cp -a /home/kyle/moneypot/data-backup-2026-12-12 /home/kyle/moneypot/data
 docker compose up -d
 ```
+
+For the local binary, do the same with `./data` while `mise run serve` is
+stopped.
 
 ## Exposure and security
 
@@ -202,8 +223,8 @@ modify every budget. It also serves plain HTTP; it does not terminate TLS.
 - For remote use, put Moneypot behind a VPN or an authenticating HTTPS reverse
   proxy. Do not expose it directly to the internet.
 - Keep the data directory readable only by the user running the server. The
-  container runs as UID/GID `1000:1000`, so its bind mount must be owned by that
-  user (`mkdir -p data && chown 1000:1000 data`).
+  container runs as UID/GID `1000:1000`, so `/home/kyle/moneypot/data` must be
+  owned by that user (`mise run docker:data` does this).
 
 ## PWA and offline behavior
 

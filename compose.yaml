@@ -5,7 +5,9 @@ services:
     ports:
       - "8002:8002"
     volumes:
-      - ./data:/data
+      # Host-owned data, bind-mounted so backups are a plain directory copy.
+      # Created and chowned by `mise run docker:data` (also run by docker:up).
+      - /home/kyle/moneypot/data:/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/moneypot", "healthcheck"]

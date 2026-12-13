@@ -43,12 +43,17 @@ run = ["go vet ./...", "npm --prefix web run lint"]
 description = "Format Go and frontend sources"
 run = ["gofmt -l -w .", "npm --prefix web run format"]
 
+[tasks."docker:data"]
+description = "Create the host data directory used by the container"
+run = "mkdir -p /home/kyle/moneypot/data && chown 1000:1000 /home/kyle/moneypot/data"
+
 [tasks."docker:build"]
 description = "Build the production container image"
 run = "docker build -t moneypot ."
 
 [tasks."docker:up"]
-description = "Build and start the container with compose"
+description = "Create the host data directory and start the container with compose"
+depends = ["docker:data"]
 run = "docker compose up -d --build"
 
 [tasks.clean]

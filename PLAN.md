@@ -39,7 +39,7 @@ behavior; they currently persist to `localStorage` and are replaced by the file 
 | Assets | Self-hosted WOFF2 font subsets; inline SVG icons (no CDNs) |
 | API | JSON REST under `/api/*` |
 | Runtime | `DATA_DIR` (default `./data`), `LISTEN_ADDR` (default `0.0.0.0:8002`) |
-| Container | Multi-stage build → `scratch`, non-root, ~10–15 MB |
+| Container | Multi-stage build → `scratch`, non-root, ~10–15 MB; data bind-mounted from the host |
 
 ---
 
@@ -309,14 +309,19 @@ run = ["go vet ./...", "npm --prefix web run lint"]
 [tasks.fmt]
 run = ["gofmt -l -w .", "npm --prefix web run format"]
 
+[tasks."docker:data"]
+description = "Create the host data directory used by the container"
+run = "mkdir -p /home/kyle/moneypot/data && chown 1000:1000 /home/kyle/moneypot/data"
+
 [tasks."docker:build"]
 run = "docker build -t moneypot ."
 
 [tasks."docker:up"]
+depends = ["docker:data"]
 run = "docker compose up -d --build"
 
 [tasks.clean]
-run = "rm -rf bin web/dist"
+run = "rm -rf bin web/dist && mkdir -p web/dist && touch web/dist/.gitkeep"
 ```
 
 - **Dev loop** = two terminals: `mise run serve` (Go API on `:8002`) and
@@ -336,16 +341,25 @@ Multi-stage build:
 1. `node:22-alpine` — `npm ci && npm run build` → `web/dist`.
 2. `golang:1.23-alpine` — copy `web/dist`, `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w"`.
 3. `scratch` — binary only, `USER 1000:1000`, `ENV DATA_DIR=/data LISTEN_ADDR=0.0.0.0:8002`,
-   `EXPOSE 8002`, `VOLUME ["/data"]`.
+   `EXPOSE 8002`. The image declares **no** `VOLUME`; `/data` is supplied by a
+   host bind mount so Docker never creates an anonymous data volume.
 
 - Expected image ~10–15 MB, minimal RAM.
 - Binary supports `moneypot healthcheck` hitting `127.0.0.1:8002/healthz`, so compose can
   healthcheck without a shell in the image.
-- `compose.yaml`: `ports: "8002:8002"`, `volumes: ./data:/data`, `restart: unless-stopped`.
-- Document `mkdir -p data && chown 1000:1000 data` for bind mounts.
+- Container data is hard-coded on the host at `/home/kyle/moneypot/data` and
+  bind-mounted to `/data`. Backups are therefore a plain directory copy and the data
+  survives container rebuilds/recreates. `mise run docker:data` creates the directory,
+  owns it for UID/GID `1000:1000`, and runs automatically as a dependency of
+  `mise run docker:up`.
+- `compose.yaml`: `ports: "8002:8002"`, `volumes: /home/kyle/moneypot/data:/data`,
+  `restart: unless-stopped`.
+- Document the host data path and the directory-creation task in `README.md`; direct
+  `docker compose up` users must create and chown `/home/kyle/moneypot/data` first.
 - `.dockerignore`: `.git`, `node_modules`, `web/dist`, `data`.
 - `README.md`: `mise trust && mise run setup` bootstrap, dev/build/test/docker task
-  table, format spec, backup (`cp -r data`), and the no-auth exposure warning.
+  table, format spec, backup (`cp -a /home/kyle/moneypot/data …` for the container),
+  and the no-auth exposure warning.
 
 ---
 
@@ -380,8 +394,8 @@ Multi-stage build:
 
 - **Full rewrite** means hand-written comments, blank-line layout, and unknown header
   keys disappear on the next UI save. Blocking writes while warnings exist prevents
-  losing malformed entries, but comments are still dropped. Back up `data/` if the files
-  matter as documents.
+  losing malformed entries, but comments are still dropped. Back up the data directory
+  (host `/home/kyle/moneypot/data` for the container) if the files matter as documents.
 - **No auth**: anyone who can reach the port can read/write budgets. The default
   `0.0.0.0` bind is for LAN phone access; do not expose it to the internet as-is.
 - **No offline**: the PWA is installable but useless without the server.
@@ -402,4 +416,6 @@ Multi-stage build:
 - Home sorted by file mtime desc; no aggregate totals (matches reference).
 - `% used` clamped at 0; over-budget allowed past 100%.
 - Container user `1000:1000`; no HEALTHCHECK shell, healthcheck via subcommand.
+- Container data is a host bind mount at `/home/kyle/moneypot/data`; no Docker
+  volume and no anonymous volume. `mise run docker:data` creates/chowns it.
 - No dark mode (despite the reference's unused `darkMode: 'class'`).

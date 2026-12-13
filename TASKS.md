@@ -30,7 +30,7 @@ moving on. Later tasks assume earlier tasks are complete unless a dependency is 
   - `go = "1.23"`, `node = "22"`; `DATA_DIR = "./data"`,
     `LISTEN_ADDR = "127.0.0.1:8002"`.
   - Add every task from PLAN §8: `setup`, `dev`, `serve`, `build`, `web:build`, `test`,
-    `lint`, `fmt`, `docker:build`, `docker:up`, `clean`.
+    `lint`, `fmt`, `docker:data`, `docker:build`, `docker:up`, `clean`.
   - Verify: `mise trust && mise install && mise tasks` lists all tasks, and
     `mise exec -- go version` / `mise exec -- node --version` show Go 1.23.x / Node 22.x.
 
@@ -586,7 +586,8 @@ by the Go binary.
 ### Gate
 
 `mise run docker:build` and `mise run docker:up` work; the image is ~10–15 MB, runs
-non-root, persists to `./data`, and passes the subcommand healthcheck.
+non-root, persists to the host directory `/home/kyle/moneypot/data`, and passes the
+subcommand healthcheck.
 
 - [x] **T7.1 — Add the frontend Docker stage**
   - `node:22-alpine`: copy `web/package.json` + lock, `npm ci`, copy sources, `npm run
@@ -597,33 +598,39 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
 - [x] **T7.2 — Add the Go build and scratch runtime stages**
   - `golang:1.23-alpine`: copy `web/dist`, `CGO_ENABLED=0 go build -trimpath
     -ldflags="-s -w"`. Final `scratch`: binary only, `USER 1000:1000`,
-    `DATA_DIR=/data`, `LISTEN_ADDR=0.0.0.0:8002`, `EXPOSE 8002`, `VOLUME ["/data"]`.
+    `DATA_DIR=/data`, `LISTEN_ADDR=0.0.0.0:8002`, `EXPOSE 8002`. Declare **no**
+    `VOLUME` so Docker never creates an anonymous data volume.
   - Verify: `mise run docker:build`; `docker image inspect moneypot` shows user 1000 and
-    the final image has no shell.
+    the final image has no shell or volume.
 
 - [x] **T7.3 — Add `.dockerignore`**
   - Ignore `.git`, `node_modules`, `web/dist`, `data`, and local build output.
   - Verify: build context size is small (`docker build` output shows no node_modules/data).
 
 - [x] **T7.4 — Add `compose.yaml`**
-  - `ports: "8002:8002"`, `volumes: ./data:/data`, `restart: unless-stopped`, and a
-    healthcheck calling `moneypot healthcheck`.
+  - `ports: "8002:8002"`, `volumes: /home/kyle/moneypot/data:/data`,
+    `restart: unless-stopped`, and a healthcheck calling `moneypot healthcheck`. The
+    absolute host path makes the data a normal host directory that is easy to back up.
+    Add a `docker:data` mise task to create and chown it, and make `docker:up` depend on
+    that task.
   - Verify: `docker compose config` is valid.
 
 - [x] **T7.5 — Smoke-test the container**
-  - `mkdir -p data && chown 1000:1000 data`; build/up; create and mutate a budget through
-    the API; restart the container and confirm persistence; inspect health.
+  - `mise run docker:data` (or `mkdir -p /home/kyle/moneypot/data && chown 1000:1000
+    /home/kyle/moneypot/data`); build/up; create and mutate a budget through the API;
+    restart the container and confirm persistence; inspect health.
   - Verify: `curl /healthz`, `docker inspect` health status is healthy, image size
-    ~10–15 MB, and `data/` contains the budget files.
+    ~10–15 MB, and `/home/kyle/moneypot/data` contains the budget files.
 
 - [x] **T7.6 — Write the README bootstrap and task table**
-  - `mise trust && mise run setup`; the dev/serve/build/test/lint/docker task table;
-    two-terminal dev loop; CI/local parity command.
+  - `mise trust && mise run setup`; the dev/serve/build/test/lint/docker task table
+    including `docker:data`; two-terminal dev loop; CI/local parity command.
   - Verify: follow the README on a clean clone state; commands match `mise tasks`.
 
 - [x] **T7.7 — Document format, storage, backup, and exposure**
   - File format grammar/canonical rewrite, malformed-file behavior, `DATA_DIR`, backup via
-    `cp -r data`, archive semantics, no-auth warning for non-loopback binds, and PWA
+    `cp -a /home/kyle/moneypot/data …` for the container (or `cp -a data` locally), archive
+    semantics, the host bind mount, no-auth warning for non-loopback binds, and PWA
     online-only behavior.
   - Verify: a reader can hand-create a valid budget file and back up/restore data using
     only the README.
@@ -675,7 +682,8 @@ acceptance checklist below is completed against the built binary and Docker imag
     are not re-verified here. All non-Docker acceptance work is covered by
     T8.1–T8.6 and T8.8.
   - Verify: `mise run docker:build && mise run docker:up`, healthcheck healthy, create
-    budgets, `docker compose restart`, data persists, backup/restore via `cp -r data`.
+    budgets, `docker compose restart`, data persists in `/home/kyle/moneypot/data`,
+    backup/restore via `cp -a` on that host directory.
   - Verify image size and non-root user one final time.
 
 - [x] **T8.8 — Complete the PLAN acceptance checklist**
