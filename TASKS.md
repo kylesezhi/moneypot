@@ -616,7 +616,7 @@ non-root, persists to `./data`, and passes the subcommand healthcheck.
   - Verify: `curl /healthz`, `docker inspect` health status is healthy, image size
     ~10–15 MB, and `data/` contains the budget files.
 
-- [ ] **T7.6 — Write the README bootstrap and task table**
+- [x] **T7.6 — Write the README bootstrap and task table**
   - `mise trust && mise run setup`; the dev/serve/build/test/lint/docker task table;
     two-terminal dev loop; CI/local parity command.
   - Verify: follow the README on a clean clone state; commands match `mise tasks`.
