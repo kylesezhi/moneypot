@@ -564,7 +564,7 @@ by the Go binary.
   - 192, 512, maskable, and apple-touch icons in `web/public/icons/`.
   - Verify: manifest icon URLs resolve; each file opens and has the expected dimensions.
 
-- [ ] **T6.3 — Add PWA/meta tags to `index.html`**
+- [x] **T6.3 — Add PWA/meta tags to `index.html`**
   - Manifest link, theme-color, apple touch icon, viewport-fit=cover, title/description.
   - Verify: built `index.html` contains the tags; no service worker is registered.
 
