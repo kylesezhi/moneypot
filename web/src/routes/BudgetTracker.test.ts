@@ -79,6 +79,7 @@ describe('BudgetTracker', () => {
     expect(document.body.textContent).toContain('87% used');
     expect(document.body.textContent).toContain('$1,085.00 spent of $1,250.00');
     expect(document.body.textContent).not.toContain('Exceeding by');
+    expect(document.body.textContent).toContain('No expenses recorded yet');
     unmount(component);
   });
 
@@ -183,6 +184,39 @@ describe('BudgetTracker', () => {
     flushSync();
     expect(submit.disabled).toBe(false);
 
+    unmount(component);
+  });
+
+  it('lists expenses newest first with stable tie order and signed amounts', async () => {
+    vi.spyOn(api, 'getBudget').mockResolvedValue(
+      detail({
+        entryCount: 4,
+        entries: [
+          { index: 0, date: '2026-12-09', amount: -14500, note: 'Linen rentals' },
+          { index: 1, date: '2026-12-12', amount: -25000, note: 'Live jazz trio' },
+          { index: 2, date: '2026-12-12', amount: -34000, note: 'Florist deposit' },
+          { index: 3, date: '2026-12-10', amount: 5000, note: 'Deposit refund' },
+        ],
+      }),
+    );
+    const component = mountScreen();
+    await settle();
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('li [aria-label^="Edit "]')).map(
+      (row) => row.getAttribute('aria-label'),
+    );
+    expect(rows).toEqual([
+      'Edit Florist deposit',
+      'Edit Live jazz trio',
+      'Edit Deposit refund',
+      'Edit Linen rentals',
+    ]);
+
+    const body = document.body.textContent ?? '';
+    expect(body).toContain('4 items');
+    expect(body).toContain('Dec 12, 2026');
+    expect(body).toContain('-$340.00');
+    expect(body).toContain('$50.00');
     unmount(component);
   });
 

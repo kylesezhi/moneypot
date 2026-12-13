@@ -9,7 +9,7 @@
   import OverBudgetAlert from '../lib/components/OverBudgetAlert.svelte';
   import ProgressMeter from '../lib/components/ProgressMeter.svelte';
   import WarningBanner from '../lib/components/WarningBanner.svelte';
-  import { isValidIsoDate, todayIso } from '../lib/dates';
+  import { formatDateLabel, isValidIsoDate, todayIso } from '../lib/dates';
   import { errorMessage, isNotFound } from '../lib/errors';
   import { parseCost, formatMinor } from '../lib/money';
   import { toasts } from '../lib/toasts.svelte';
@@ -38,6 +38,11 @@
   let saving = $state(false);
 
   const readOnly = $derived(detail?.readOnly ?? false);
+  const sortedEntries = $derived(
+    detail
+      ? [...detail.entries].sort((a, b) => b.date.localeCompare(a.date) || b.index - a.index)
+      : [],
+  );
   const canSubmit = $derived(
     !readOnly && !saving && description.trim().length > 0 && date !== '' && cost.trim() !== '',
   );
@@ -229,6 +234,59 @@
           </Button>
         </form>
       </Card>
+    </section>
+
+    <section aria-label="Recorded expenses" class="flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 class="font-headline text-title-md text-on-surface">Expenses</h2>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+          {`${detail.entries.length} ${detail.entries.length === 1 ? 'item' : 'items'}`}
+        </span>
+      </div>
+
+      {#if sortedEntries.length === 0}
+        <Card tone="filled" padding="lg">
+          <p class="font-body text-body-sm text-on-surface-variant">
+            No expenses recorded yet. Add the first one above.
+          </p>
+        </Card>
+      {:else}
+        <ul class="flex flex-col gap-sm">
+          {#each sortedEntries as entry (entry.index)}
+            <li
+              class="flex items-center justify-between gap-md rounded-md bg-surface-container-lowest px-lg py-md"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={`Edit ${entry.note || 'expense'}`}
+              >
+                <span class="flex min-w-0 flex-col gap-xs">
+                  <span class="truncate font-body text-body-md font-medium text-on-surface">
+                    {entry.note || 'No description'}
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                    {formatDateLabel(entry.date)}
+                  </span>
+                </span>
+              </button>
+
+              <div class="flex shrink-0 items-center gap-sm">
+                <span class="font-mono text-mono-lg text-on-surface tabular-nums">
+                  {formatMinor(entry.amount, detail.currency)}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${entry.note || 'expense'}`}
+                  class="inline-flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Icon name="close" size="sm" />
+                </button>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </section>
   {/if}
 </section>
