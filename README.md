@@ -76,6 +76,7 @@ hot-reloads; the Go server picks up API changes when restarted.
 | `mise run docker:data` | Create the host data directory `/home/kyle/moneypot/data` for Compose |
 | `mise run docker:build` | Build the production image as `moneypot` |
 | `mise run docker:up` | Create the data directory and start the container with Compose |
+| `mise run docker:prune` | Remove unused Docker build cache on this host (affects all projects) |
 | `mise run clean` | Remove `bin/` and `web/dist/` build output, keeping the embed placeholder |
 
 ## CI and local parity

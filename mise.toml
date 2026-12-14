@@ -56,6 +56,10 @@ description = "Create the host data directory and start the container with compo
 depends = ["docker:data"]
 run = "docker compose up -d --build"
 
+[tasks."docker:prune"]
+description = "Remove unused Docker build cache on this host (affects all projects)"
+run = "docker builder prune -f"
+
 [tasks.clean]
 description = "Remove build output, keeping the web/dist embed placeholder"
 run = "rm -rf bin web/dist && mkdir -p web/dist && touch web/dist/.gitkeep"
